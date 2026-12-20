@@ -328,6 +328,19 @@
   .guide li { position:relative; padding-left:32px; margin:12px 0; font-size:15px; }
   .guide li::before { counter-increment:step; content:counter(step); position:absolute; left:0; width:23px; text-align:center; border-radius:50%; background:var(--blue-soft); color:var(--blue); font-weight:600; }
   .guide .fine { font-size:14px; color:#575c66; }
+  .sheet { max-height: 95dvh; overflow-y:auto; overscroll-behavior:contain; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+  .sheet #sheet-desc { margin:16px 0; padding:14px 10px; background:white; color:var(--ink); border-radius:14px; font-size:16px; overflow-wrap:anywhere; }
+  #sheet-desc strong { display:block; font-size:17px; margin-bottom:4px; }
+  .sheet #sheet-info { color:#484850; margin:0 0 18px; word-break:keep-all; }
+  .sheet label { display:block; font-size:16px; text-align:center; font-weight:600; margin-bottom:9px; }
+  .sheet-input { margin-bottom:0; border:1px solid #c7c7cc; }
+  .sheet-input:focus { border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+  .sheet .sheet-err { margin:8px 0 0; color:#b22121; }
+  .sheet-err:empty { display:none; }
+  .sheet-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+  .sheet-actions .btn { background:#e3e6eb; color:var(--ink); padding:14px 6px; }
+  .sheet-actions .btn-red { padding:14px 6px; background:#c52f31; }
+  .sheet-actions .btn-red:disabled { background:#e5e5ea; color:#696971; }
 </style>
 </head>
 <body>
@@ -341,15 +354,18 @@
   <form method="dialog"><button class="btn" autofocus>확인</button></form>
 </dialog>
 <div class="scrim" id="scrim" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby="sheet-desc sheet-info">
     <div class="grab"></div>
-    <h3 id="sheet-title">이 예약을 취소할까요?</h3>
-    <p id="sheet-desc"></p>
-    <label class="vh" for="sheet-name">신청자 이름</label>
-    <input class="sheet-input" id="sheet-name" autocomplete="off" placeholder="신청자 이름 입력">
+    <h3 id="sheet-title" tabindex="-1">예약을 취소하시겠어요?</h3>
+    <p id="sheet-desc"><strong id="cancel-when"></strong><span id="cancel-who"></span></p>
+    <p id="sheet-info">본인이 신청한 예약만 취소해 주세요.<br>취소 시각과 내역이 기록됩니다.</p>
+    <label for="sheet-name">신청자 이름을 입력해 주세요.</label>
+    <input class="sheet-input" id="sheet-name" autocomplete="off" placeholder="신청자 이름" aria-describedby="sheet-err">
     <p class="sheet-err" id="sheet-err" role="alert"></p>
-    <button class="btn-red" id="sheet-ok" type="button" disabled>예약 취소</button>
-    <button class="btn ghost" id="sheet-close" type="button">닫기</button>
+    <div class="sheet-actions">
+      <button class="btn" id="sheet-close" type="button">돌아가기</button>
+      <button class="btn-red" id="sheet-ok" type="button" disabled>예약 취소</button>
+    </div>
   </div>
 </div>
 
@@ -922,22 +938,29 @@
   let cancelItem = null, cancelling = false;
   function openSheet(id) {
     cancelItem = (LIST || []).find(b => b.id === id); if (!cancelItem) return;
-    document.getElementById('sheet-desc').textContent = `${mdw(cancelItem.date)} ${hm(cancelItem.s)}–${hm(cancelItem.e)} ${cancelItem.gi}기 ${cancelItem.name} 예약이 캘린더에서도 지워져요. 확인을 위해 신청자 이름을 적어 주세요.`;
+    const b = cancelItem;
+    document.getElementById('cancel-when').textContent = mdw(b.date) + ' ' + hm(b.s) + '–' + hm(b.e);
+    document.getElementById('cancel-who').textContent = b.gi + '기 ' + b.name + ' · ' + b.purpose + ' · ' + b.people + '명';
     sheetName.value = ''; sheetOk.disabled = true; sheetOk.textContent = '예약 취소'; sheetErr.textContent = '';
-    scrim.hidden = false; sheetName.focus();
+    scrim.hidden = false; app.inert = true;
+    scrim.querySelector('.sheet').scrollTop = 0;
+    document.getElementById('sheet-title').focus({preventScroll:true});
   }
-  function closeSheet() { if (!cancelling) scrim.hidden = true; }
+  function closeSheet() { if (!cancelling) {
+    scrim.hidden = true; app.inert = false;
+    Array.from(app.querySelectorAll('[data-cancel]')).find(el => el.dataset.cancel === cancelItem.id)?.focus({preventScroll:true});
+  } }
   document.getElementById('sheet-close').onclick = closeSheet;
   scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scrim.hidden) closeSheet(); });
   const norm = v => String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim();
   sheetName.addEventListener('input', () => { sheetOk.disabled = cancelling || norm(sheetName.value) !== norm(cancelItem.name); sheetErr.textContent = ''; });
   sheetOk.onclick = async () => {
-    if (cancelling) return;
+    if (cancelling || !cancelItem || norm(sheetName.value) !== norm(cancelItem.name)) return;
     cancelling = true; sheetOk.disabled = true; sheetOk.textContent = '취소 중…';
     try {
       await call('POST', { action: 'cancel', id: cancelItem.id, name: norm(sheetName.value) });
-      cancelling = false; scrim.hidden = true;
+      cancelling = false; scrim.hidden = true; app.inert = false;
       invalidate(cancelItem.date);
       await loadList();
     } catch (e) {
