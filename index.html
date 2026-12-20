@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>[직장인극단 틈새] 대관신청 시스템</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --faint: #aeaeb2;
+    --hair: rgba(0, 0, 0, 0.08);
+    --fill: #f2f2f4;
+    --blue: #0066cc;
+    --blue-soft: rgba(0, 102, 204, 0.10);
+    --green: #248a3d;
+    --red: #d70015;
+    --red-soft: rgba(215, 0, 21, 0.07);
+    --amber: #8a5300;
+    --amber-soft: #fff6e0;
+    --block-official: #3a3a3c;
+    --block-rental: #c7c7cc;
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+
+  /* ---------- 앱 ---------- */
+  .app { min-height: 100%; display: flex; flex-direction: column; }
+  .top { padding: 56px 20px 8px; }
+  .brand { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .brand svg { height: 24px; width: auto; display: block; }
+  .brand span { font-size: 13px; font-weight: 600; color: #590d12; letter-spacing: 0; }
+  .title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.25; }
+  .title { font-size: clamp(17px, 5.4vw, 22px); white-space: nowrap; letter-spacing: -0.02em; }
+  .brand { color: var(--ink); }
+
+  .segment { display: grid; grid-template-columns: 1fr 1fr; background: rgba(118, 118, 128, 0.12); border-radius: 9px; padding: 2px; margin: 20px 0 4px; }
+  .segment button { border: 0; background: transparent; border-radius: 7px; padding: 7px 0; font-size: 14px; font-weight: 500; }
+  .segment button[aria-selected="true"] { background: var(--card); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+
+  .body { padding: 0 20px 32px; flex: 1; }
+  .label { font-size: 13px; color: var(--muted); margin: 28px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .label b { font-weight: 400; color: var(--ink); }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 0 16px; position: relative; gap: 12px; }
+  .row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--hair); }
+  .row .k { font-size: 17px; }
+  .row .v { font-size: 17px; color: var(--muted); }
+
+  /* 주간 달력 */
+  .week-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 8px 4px 16px; }
+  .week-head strong { font-size: 17px; font-weight: 600; }
+  .week-nav { display: flex; gap: 2px; }
+  .icon-btn { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--blue); font-size: 22px; line-height: 1; display: grid; place-items: center; }
+  .icon-btn:disabled { color: var(--faint); cursor: default; }
+  .wk { padding: 2px 16px 10px; }
+  .wk-ticks { display: flex; justify-content: space-between; margin: 0 0 4px 60px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wk-row { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 5px 0; text-align: left; }
+  .wk-row .d { width: 50px; flex: none; font-size: 15px; font-variant-numeric: tabular-nums; display: flex; gap: 5px; align-items: baseline; }
+  .wk-row .d small { font-size: 12px; color: var(--muted); }
+  .wk-row.sun .d small { color: var(--red); }
+  .wk-row .bar { flex: 1; height: 22px; border-radius: 6px; }
+  .wk-row.today .d { color: var(--blue); }
+  .wk-row[aria-pressed="true"] .d { font-weight: 700; }
+  .wk-row[aria-pressed="true"] .bar { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+  .wk-row:disabled { opacity: 0.35; cursor: default; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); padding: 4px 8px 12px; }
+  .day { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; }
+  .day .dow { font-size: 11px; color: var(--muted); }
+  .day .num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 500; }
+  .day .dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+  .day.has .dot { background: var(--faint); }
+  .day.today .num { color: var(--blue); font-weight: 600; }
+  .day[aria-pressed="true"] .num { background: var(--ink); color: #fff; }
+  .day:disabled { cursor: default; }
+  .day:disabled .num { color: var(--faint); }
+  .day.sun .dow { color: var(--red); }
+
+  /* 하루 타임라인 */
+  .tl { padding: 16px 16px 4px; border-top: 1px solid var(--hair); }
+  .tl-date { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .bar { position: relative; height: 28px; background: var(--fill); border-radius: 7px; overflow: hidden; }
+  .blk { position: absolute; top: 0; bottom: 0; }
+  .blk.official { background: var(--block-official); }
+  .blk.rental { background: var(--block-rental); }
+  .blk.mine { top: 3px; bottom: 3px; border-radius: 5px; background: var(--blue-soft); box-shadow: inset 0 0 0 2px var(--blue); }
+  .blk.mine.bad { background: var(--red-soft); box-shadow: inset 0 0 0 2px var(--red); }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin: 10px 0 0; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+  .events { list-style: none; margin: 12px 0 0; padding: 0; }
+  .events li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); font-size: 15px; }
+  .events time { width: 92px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .events .tag { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .events .empty { color: var(--muted); }
+
+  /* 입력 */
+  .row select { appearance: none; -webkit-appearance: none; border: 0; background: var(--fill); border-radius: 8px; padding: 6px 12px; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .row input[type="text"], .row input[inputmode] { border: 0; outline: 0; text-align: right; font-size: 17px; flex: 1; min-width: 0; background: transparent; }
+  .row input::placeholder { color: var(--faint); }
+  .row .suffix { font-size: 17px; color: var(--muted); }
+  .row:focus-within { background: rgba(0, 102, 204, 0.03); }
+
+  .status { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; margin: 10px 4px 0; }
+  .status.ok { color: var(--green); }
+  .status.bad { color: var(--red); }
+  .status .sym { font-weight: 700; flex: none; }
+
+  .note { border-radius: var(--radius); padding: 14px 16px; font-size: 14px; line-height: 1.5; margin: 12px 0 0; }
+  .note strong { display: block; font-size: 15px; margin: 0 0 2px; }
+  .note.warn { background: var(--amber-soft); color: var(--amber); }
+  .note.stop { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
+  .note.stop strong { color: var(--ink); }
+
+  .choice { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; position: relative; cursor: pointer; }
+  .choice + .choice::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: 1px; background: var(--hair); }
+  .choice input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--faint); margin: 1px 0 0; flex: none; display: grid; place-items: center; }
+  .choice input:checked { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 4px #fff; }
+  .choice span { font-size: 15px; line-height: 1.45; }
+  .choice small { display: block; color: var(--muted); font-size: 13px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; }
+  .chip { border: 0; border-radius: 999px; background: var(--fill); padding: 8px 14px; font-size: 15px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .purpose-etc { border-top: 1px solid var(--hair); }
+
+  .stepper { display: flex; align-items: center; gap: 4px; }
+  .stepper button { width: 34px; height: 30px; border: 0; background: var(--fill); font-size: 18px; line-height: 1; }
+  .stepper button:first-child { border-radius: 8px 0 0 8px; }
+  .stepper button:last-child { border-radius: 0 8px 8px 0; }
+  .stepper output { min-width: 44px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+
+  .switch { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 999px; background: rgba(120, 120, 128, 0.16); position: relative; flex: none; transition: background 0.2s; cursor: pointer; margin: 0; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06); transition: transform 0.2s; }
+  .switch:checked { background: #34c759; }
+  .switch:checked::after { transform: translateX(20px); }
+
+  .rules { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 24px 4px 0; padding: 0; list-style: none; }
+  .rules li { padding-left: 12px; position: relative; }
+  .rules li::before { content: "·"; position: absolute; left: 2px; }
+  .rules a { color: var(--blue); text-decoration: none; }
+
+  /* 하단 고정 바 */
+  .dock {
+    position: sticky; bottom: 0; padding: 12px 20px 30px;
+    background: rgba(245, 245, 247, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid var(--hair);
+  }
+  .dock .sum { font-size: 13px; color: var(--muted); text-align: center; margin: 0 0 10px; min-height: 18px; }
+  .dock .sum.bad { color: var(--red); }
+  .btn { width: 100%; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: 17px; font-weight: 600; padding: 15px 22px; }
+  .btn:disabled { background: #d1d1d6; color: #fff; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--blue); font-weight: 500; padding: 12px; }
+  .btn.danger { background: transparent; color: var(--red); font-weight: 500; }
+
+  /* 완료 */
+  .done { padding: 72px 20px 32px; text-align: center; }
+  .check { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; margin: 0 auto 20px; }
+  .done h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .done p { font-size: 15px; color: var(--muted); margin: 0; line-height: 1.5; }
+  .summary { text-align: left; margin: 32px 0 0; }
+  .summary .row .k { color: var(--muted); font-size: 15px; }
+  .summary .row .v { color: var(--ink); font-size: 15px; text-align: right; }
+  .done .help { text-align: center; margin: 14px 0 0; }
+
+  /* 예약 내역 */
+  .search { display: flex; align-items: center; gap: 8px; background: rgba(118, 118, 128, 0.12); border-radius: 10px; padding: 0 12px; height: 40px; }
+  .search svg { flex: none; color: var(--muted); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 17px; }
+  .search input::placeholder { color: var(--muted); }
+  .filter { display: flex; justify-content: space-between; align-items: center; margin: 14px 4px 0; font-size: 14px; color: var(--muted); }
+  .filter .switch { transform: scale(0.8); transform-origin: right center; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: relative; }
+  .item + .item::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--hair); }
+  .item .main { flex: 1; min-width: 0; }
+  .item time { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .item p { margin: 2px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .item.off time { color: var(--muted); font-weight: 500; text-decoration: line-through; }
+  .item .pill { margin: 4px 0 0; }
+  .item .cancel { border: 0; background: var(--fill); color: var(--red); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 500; flex: none; }
+  .sheet-input { width: 100%; border: 0; outline: 0; background: var(--card); border-radius: 12px; padding: 14px 16px; font-size: 17px; text-align: center; margin: 0 0 16px; }
+  .sheet .btn-red:disabled { background: #d1d1d6; cursor: default; }
+  .help { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 10px 4px 0; }
+  .find { margin: 12px 0 0; }
+  .list-head { font-size: 13px; color: var(--muted); margin: 28px 4px 8px; }
+  .bk { background: var(--card); border-radius: var(--radius); padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .bk + .bk { margin-top: 10px; }
+  .bk .main { flex: 1; min-width: 0; }
+  .bk h3 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+  .bk p { font-size: 14px; color: var(--muted); margin: 4px 0 0; line-height: 1.45; }
+  .bk.off h3 { color: var(--muted); }
+  .bk .cancel { border: 0; background: var(--fill); color: var(--red); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 500; flex: none; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; margin: 0 0 8px; }
+  .pill.ok { background: rgba(36, 138, 61, 0.12); color: var(--green); }
+  .pill.cancel-op { background: var(--red-soft); color: var(--red); }
+  .pill.cancel-me { background: var(--fill); color: var(--muted); }
+  .empty-state { text-align: center; color: var(--muted); font-size: 15px; padding: 32px 16px; background: var(--card); border-radius: var(--radius); }
+
+  /* 시간 행(누르면 휠 열림) */
+  .row.tap { width: 100%; border: 0; background: transparent; text-align: left; }
+  .row.tap .v { color: var(--ink); background: var(--fill); border-radius: 8px; padding: 6px 12px; font-variant-numeric: tabular-nums; }
+
+  /* 시간 휠 */
+  .picker .seg { display: grid; grid-template-columns: 1fr 1fr; background: rgba(118, 118, 128, 0.12); border-radius: 10px; padding: 2px; margin: 0 0 8px; }
+  .picker .seg button { border: 0; background: transparent; border-radius: 8px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .picker .seg small { font-size: 12px; color: var(--muted); }
+  .picker .seg b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .picker .seg button[aria-selected="true"] { background: var(--card); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+  .picker .seg button[aria-selected="true"] b { color: var(--blue); }
+  .wheels { position: relative; display: flex; justify-content: center; gap: 8px; height: 220px; margin: 4px 0 0; }
+  .wheels::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); background: rgba(118, 118, 128, 0.12); border-radius: 10px; pointer-events: none; }
+  .wheels::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--bg) 0%, rgba(245, 245, 247, 0) 35%, rgba(245, 245, 247, 0) 65%, var(--bg) 100%); }
+  .wheel { width: 96px; height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 90px 0; position: relative; z-index: 1; outline: none; border-radius: 10px; }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel:focus-visible { box-shadow: inset 0 0 0 2px #0071e3; }
+  .wheel div { height: 40px; line-height: 40px; text-align: center; font-size: 22px; font-variant-numeric: tabular-nums; scroll-snap-align: center; color: var(--muted); cursor: pointer; }
+  .wheel div.on { color: var(--ink); font-weight: 600; }
+  .wheel div.no { color: #d1d1d6; }
+  .wheel-unit { align-self: center; font-size: 17px; color: var(--muted); position: relative; z-index: 1; width: 16px; }
+  .picker .status { justify-content: center; margin: 12px 0 16px; min-height: 20px; }
+  .picker .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .picker .actions .btn { padding: 14px; }
+  .btn.gray { background: rgba(118, 118, 128, 0.14); color: var(--ink); }
+
+  /* 시트(하단 확인 창) */
+  .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.32); display: flex; align-items: flex-end; z-index: 10; }
+  .scrim[hidden] { display: none; }
+  .sheet { width: 100%; background: var(--bg); border-radius: 16px 16px 0 0; padding: 8px 20px 34px; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: #c7c7cc; margin: 0 auto 20px; }
+  .sheet h3 { font-size: 20px; font-weight: 600; margin: 0 0 6px; text-align: center; }
+  .sheet p { font-size: 15px; color: var(--muted); text-align: center; margin: 0 0 20px; line-height: 1.5; }
+  .sheet .btn-red { width: 100%; border: 0; border-radius: 999px; background: var(--red); color: #fff; font-size: 17px; font-weight: 600; padding: 15px; }
+
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+  /* 실제 페이지 */
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; }
+  .top { padding: calc(24px + env(safe-area-inset-top)) 16px 8px; }
+  .body { padding: 0 16px 32px; }
+  .dock { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .done { padding: 56px 16px 32px; }
+  .loading { color: var(--muted); font-size: 15px; text-align: center; padding: 48px 0; }
+  .is-loading .wk { opacity: 0.45; transition: opacity 0.2s; }
+  .sheet { max-width: 480px; margin: 0 auto; }
+  .scrim { justify-content: center; }
+  .sheet-err { color: var(--red); font-size: 14px; text-align: center; min-height: 20px; margin: -8px 0 8px; }
+  .note.stop[role="alert"] strong { color: var(--red); }
+  .locked { pointer-events: none; opacity: 0.55; transition: opacity 0.2s; }
+
+  /* 달력 */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 4px; }
+  .cal-head strong { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px 8px 2px; font-size: 12px; color: var(--muted); text-align: center; }
+  .cal-dow .sun { color: var(--red); } .cal-dow .sat { color: var(--blue); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 8px 6px; }
+  .cal-day { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; min-height: 54px; }
+  .cal-day .n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .cal-day .s { font-size: 11px; height: 13px; line-height: 13px; color: var(--muted); }
+  .cal-day.sun .n { color: var(--red); } .cal-day.sat .n { color: var(--blue); }
+  .cal-day.st-free .s { color: var(--green); } .cal-day.st-some .s { color: #b26a00; } .cal-day.st-full .s { color: var(--red); }
+  .cal-day.today .n { box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .cal-day[aria-pressed="true"] .n { background: var(--ink); color: #fff; box-shadow: none; }
+  .cal-day:disabled { cursor: default; }
+  .cal-day:disabled .n { color: var(--faint); }
+  .cal-day.other { visibility: hidden; }
+  .cal.is-loading .cal-grid { opacity: 0.45; transition: opacity 0.2s; }
+  .legend .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .cal-legend { padding: 2px 16px 14px; margin: 0; }
+  .cal-legend .lg.free { background: var(--green); } .cal-legend .lg.some { background: #d98a00; } .cal-legend .lg.full { background: var(--red); }
+
+  /* 시간 칸 */
+  .slots-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px 4px; }
+  .slots-head strong { font-size: 15px; font-weight: 600; }
+  .sel-sum { font-size: 15px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .strip { display: flex; overflow-x: auto; padding: 6px 16px 4px 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .strip::-webkit-scrollbar { display: none; }
+  .slot-col { flex: none; width: 34px; display: flex; flex-direction: column; }
+  .slot-col.end { width: 1px; }
+  .slot-h { height: 18px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); width: max-content; }
+  .slot { width: 32px; height: 44px; border: 0; border-radius: 6px; background: var(--fill); padding: 0; }
+  .slot-col.hour .slot { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.06); }
+  .slot.busy { background: repeating-linear-gradient(135deg, #d1d1d6 0 4px, #e5e5ea 4px 8px); cursor: not-allowed; box-shadow: none; }
+  .slot.sel { background: var(--blue); box-shadow: none; border-radius: 0; }
+  .slot.sel:not(.last) { width: 34px; }
+  .slot.sel.first { border-radius: 6px 0 0 6px; }
+  .slot.sel.last { border-radius: 0 6px 6px 0; }
+  .slot.sel.first.last { border-radius: 6px; }
+  .slot-hint { font-size: 13px; color: var(--muted); margin: 6px 16px 0; min-height: 18px; }
+  .slot-hint.warn { color: #b26a00; }
+  .slots .legend { padding: 8px 16px 0; margin: 0; }
+  .slots .legend .lg.free { background: var(--fill); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+  .slots .legend .lg.busy { background: repeating-linear-gradient(135deg, #c7c7cc 0 2px, #e5e5ea 2px 4px); }
+  .slots .legend .lg.sel { background: var(--blue); }
+  .slots .events { margin: 10px 16px 6px; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<template id="logo-tpl"><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg></template>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="grab"></div>
+    <h3 id="sheet-title">이 예약을 취소할까요?</h3>
+    <p id="sheet-desc"></p>
+    <label class="vh" for="sheet-name">신청자 이름</label>
+    <input class="sheet-input" id="sheet-name" autocomplete="off" placeholder="신청자 이름 입력">
+    <p class="sheet-err" id="sheet-err" role="alert"></p>
+    <button class="btn-red" id="sheet-ok" type="button" disabled>예약 취소</button>
+    <button class="btn ghost" id="sheet-close" type="button">닫기</button>
+  </div>
+</div>
+
+
+<script>
+(() => {
+  'use strict';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwfq0bkDxbKpfM4j1_sU09m58PmIpaKScA9Ejrj7EDOkYU1R6uE__7x1UDQyDDc6m9R/exec';
+  const TIMEOUT = 25000;
+  const NAME_RE = /^[가-힣a-zA-Z][가-힣a-zA-Z .]{0,19}$/;
+  const SLOT = 30;
+
+  // ---------- 상태
+  let CFG = null;                 // 서버 설정 (오늘 날짜·용도·공연기간 등)
+  const DAY = {};                 // 'YYYY-MM-DD' → [일정]
+  const MONTH_OK = new Set();     // 불러온 달
+  const LOADING = new Set();      // 불러오는 중인 달
+  const MONTH_ERR = {};           // 달별 불러오기 오류
+  let LIST = null;                // 예약 내역 (null = 아직 안 불러옴)
+  const fresh = () => ({
+    tab: 'apply', view: 'form',
+    month: null, date: null, start: null, end: null, awaitEnd: false, slotNote: '',
+    gi: '', name: '', purpose: '', purposeEtc: '', people: 1,
+    guest: false, newbie: false, newbiePurpose: null, exception: null,
+    q: '', showCancelled: false,
+    sending: false, requestId: null, submitError: null, lastBooking: null,
+    loadError: null, listLoading: false, listError: null
+  });
+  let S = fresh();
+  let stripScroll = null;         // 시간 칸 가로 스크롤 위치 유지
+
+  // ---------- 도우미
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad = n => String(n).padStart(2, '0');
+  const parse = ymd => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const ymdOf = dt => `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+  const addDays = (ymd, n) => { const d = parse(ymd); d.setUTCDate(d.getUTCDate() + n); return ymdOf(d); };
+  const monthOf = ymd => ymd.slice(0, 8) + '01';
+  const addMonths = (m1, n) => { const d = parse(m1); d.setUTCMonth(d.getUTCMonth() + n); return ymdOf(d); };
+  const gridStart = m1 => addDays(m1, -parse(m1).getUTCDay());      // 그 달 1일이 든 주의 일요일
+  const hm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  const md = ymd => { const d = parse(ymd); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
+  const mdw = ymd => `${md(ymd)} (${DOW[parse(ymd).getUTCDay()]})`;
+  const longDate = ymd => `${md(ymd)} ${DOW[parse(ymd).getUTCDay()]}요일`;
+  const dur = m => `${Math.floor(m / 60) ? Math.floor(m / 60) + '시간' : ''}${m % 60 ? ' ' + (m % 60) + '분' : ''}`.trim();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const evLabel = ev => `${ev.all ? '종일' : hm(ev.s) + '–' + hm(ev.e)} ${ev.t}`;
+  const purposeText = () => S.purpose === '직접 입력' ? S.purposeEtc.trim() : S.purpose;
+  const newRequestId = () => {
+    const a = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+  };
+
+  // ---------- 서버 통신 (로그인 정보 없이 요청 → 구글 계정 여러 개여도 동작)
+  async function call(method, params) {
+    try { return await callOnce(method, params); }
+    catch (e) {
+      if (method === 'GET' && e.code === 'NETWORK') return callOnce(method, params); // 첫 접속이 느릴 때 한 번 더
+      throw e;
+    }
+  }
+  async function callOnce(method, params) {
+    if (!/^https?:\/\//.test(API_URL)) throw { code: 'CONFIG', msg: '데이터 주소가 설정되지 않았어요. 운영진에게 알려 주세요.' };
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
+    let res;
+    try {
+      res = method === 'GET'
+        ? await fetch(API_URL + '?' + new URLSearchParams(params), { signal: ctrl.signal, credentials: 'omit' })
+        : await fetch(API_URL, { method: 'POST', body: JSON.stringify(params), signal: ctrl.signal, credentials: 'omit' });
+    } catch (e) {
+      throw { code: 'NETWORK', msg: e && e.name === 'AbortError' ? '응답이 늦어지고 있어요.' : '인터넷 연결을 확인해 주세요.' };
+    } finally { clearTimeout(timer); }
+    let body;
+    try { body = await res.json(); } catch (e) { throw { code: 'NETWORK', msg: '서버 응답을 읽지 못했어요.' }; }
+    if (!body.ok) throw { code: body.code, msg: body.msg, extra: body.extra };
+    return body.data;
+  }
+
+  const seoulToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+  async function loadConfig() {
+    S.loadError = null; render();
+    try {
+      const guess = monthOf(seoulToday());
+      const pre = window.__INIT__; window.__INIT__ = null;     // 짧은 삽입 코드로 열면 첫 데이터가 함께 온다
+      const data = pre && pre.from === gridStart(guess) ? pre : await call('GET', { action: 'init', from: gridStart(guess), days: 42 });
+      CFG = data.config;
+      Object.keys(data.schedule.days).forEach(d => { DAY[d] = data.schedule.days[d]; });
+      MONTH_OK.add(guess);
+      S.date = CFG.today;
+      S.month = monthOf(CFG.today);
+      if (S.month !== guess) await loadMonth(S.month);
+      pickFirstOpenDay();
+    } catch (e) { S.loadError = e; }
+    render();
+  }
+
+  /** 오늘이 마감이면 이번 달에서 신청할 수 있는 첫날을 고른다. */
+  function pickFirstOpenDay() {
+    const st = dayStatus(S.date);
+    if (st === 'free' || st === 'some') return;
+    for (let d = S.date; monthOf(d) === S.month && d <= lastDay(); d = addDays(d, 1)) {
+      const x = dayStatus(d);
+      if (x === 'free' || x === 'some') { S.date = d; return; }
+    }
+  }
+
+  /** 달력 한 화면(6주)의 일정을 한 번에 받는다. */
+  async function loadMonth(m1, force) {
+    if (MONTH_OK.has(m1) && !force) return;
+    if (LOADING.has(m1)) return;
+    LOADING.add(m1); delete MONTH_ERR[m1]; render();
+    try {
+      const from = gridStart(m1);
+      const days = (await call('GET', { action: 'schedule', from, days: 42 })).days;
+      Object.keys(days).forEach(d => { DAY[d] = days[d]; });
+      MONTH_OK.add(m1);
+    } catch (e) { MONTH_ERR[m1] = e; }
+    LOADING.delete(m1);
+    render();                                  // 누가 불렀든 끝나면 화면을 맞춘다
+  }
+  function invalidate(ymd) {                   // 신청·취소 뒤 그 날짜가 든 달을 새로 받게
+    [monthOf(ymd), monthOf(addDays(ymd, 7)), monthOf(addDays(ymd, -7))].forEach(m => MONTH_OK.delete(m));
+  }
+
+  let listSeq = 0;
+  async function loadList() {
+    const my = ++listSeq;
+    S.listLoading = true; S.listError = null; render();
+    let data = null, err = null;
+    try { data = await call('GET', { action: 'list' }); } catch (e) { err = e; }
+    if (my !== listSeq) return;               // 더 최근 요청이 있으면 이 결과는 버린다
+    if (err) S.listError = err; else LIST = data;
+    S.listLoading = false; render();
+  }
+
+  /** 오늘 날짜·공연기간 등 설정을 다시 받는다(화면을 오래 열어 둔 경우). */
+  async function refreshConfig() {
+    try {
+      CFG = await call('GET', { action: 'config' });
+      if (S.date < CFG.today) { S.date = CFG.today; S.month = monthOf(CFG.today); clearSel(); }
+    } catch (e) { /* 다음 기회에 */ }
+  }
+
+  // ---------- 일정·시간 칸
+  const eventsOn = ymd => DAY[ymd] || [];
+  const dayLoaded = ymd => DAY[ymd] !== undefined;
+  const lastDay = () => addDays(CFG.today, CFG.maxDays);
+  const dayOff = ymd => ymd < CFG.today || ymd > lastDay();
+  const slotBusy = (ymd, m) => {
+    if (ymd === CFG.today && m < CFG.nowMin) return { past: true };
+    return eventsOn(ymd).find(ev => ev.s < m + SLOT && m < ev.e) || null;
+  };
+  const rangeFree = (ymd, s, e) => { for (let m = s; m < e; m += SLOT) if (slotBusy(ymd, m)) return false; return true; };
+  function dayStatus(ymd) {
+    if (dayOff(ymd)) return 'off';
+    if (!dayLoaded(ymd)) return 'unknown';
+    let free = 0, total = 0;
+    for (let m = CFG.openMin; m < CFG.closeMin; m += SLOT) { total++; if (!slotBusy(ymd, m)) free++; }
+    return free === 0 ? 'full' : free === total ? 'free' : 'some';
+  }
+  function clearSel() { S.start = null; S.end = null; S.awaitEnd = false; S.slotNote = ''; }
+
+  /** 시간 칸 누르기: 시작 칸 → 끝 칸. 사이에 예약이 있으면 새로 시작. */
+  function tapSlot(m) {
+    const busy = slotBusy(S.date, m);
+    if (busy) { S.slotNote = busy.past ? '이미 지난 시간이에요' : `${evLabel(busy)} 일정이 있어요`; return; }
+    S.slotNote = '';
+    if (S.start === null || !S.awaitEnd || m < S.start) {
+      S.start = m; S.end = m + SLOT; S.awaitEnd = true; return;
+    }
+    if (rangeFree(S.date, S.start, m + SLOT)) { S.end = m + SLOT; S.awaitEnd = false; return; }
+    S.slotNote = '사이에 다른 일정이 있어서 새로 골랐어요';
+    S.start = m; S.end = m + SLOT; S.awaitEnd = true;
+  }
+
+  // ---------- 규칙 확인 (서버가 다시 확인한다)
+  const restrictionFor = ymd => (CFG.shows || []).find(x => ymd >= x.from && ymd <= x.to) || null;
+
+  function check() {
+    const evs = eventsOn(S.date);
+    const loaded = dayLoaded(S.date);
+    const has = S.start !== null;
+    const clash = has ? evs.filter(ev => ev.s < S.end && S.start < ev.e) : [];
+    const before = has && !clash.length ? evs.filter(ev => ev.kind === 'official' && !ev.all && S.start < ev.s && S.end > ev.s - CFG.warnBeforeMin) : [];
+    const restricted = restrictionFor(S.date);
+    const past = has && S.date === CFG.today && S.start < CFG.nowMin;
+    let reason = '';
+    if (!loaded) reason = LOADING.has(S.month) ? '일정을 불러오는 중이에요' : '일정을 불러오지 못했어요';
+    else if (S.guest) reason = '외부인 동반은 극장장에게 문의해 주세요';
+    else if (!has) reason = '시간 칸을 눌러 골라 주세요';
+    else if (past) reason = '이미 지난 시간이에요';
+    else if (clash.length) reason = '겹치는 일정이 있어요';
+    else if (S.newbie && S.newbiePurpose === null) reason = '신입단원 단독 이용 목적을 골라 주세요';
+    else if (restricted && S.exception === null) reason = '공연 기간 예외 항목을 골라 주세요';
+    else if (!/^\d{1,3}$/.test(S.gi.trim()) || !S.name.trim()) reason = '기수와 이름을 적어 주세요';
+    else if (!NAME_RE.test(S.name.normalize('NFC').trim())) reason = '이름은 한글이나 영문으로 적어 주세요';
+    else if (!purposeText()) reason = '용도를 골라 주세요';
+    const blocking = !!reason && (S.guest || past || clash.length > 0 || (!loaded && !LOADING.has(S.month)) || reason.startsWith('이름은'));
+    return { evs, clash, before, restricted, past, loaded, has, reason, blocking, ok: !reason };
+  }
+
+  // ---------- 그리기
+  const app = document.getElementById('app');
+  const LOGO = document.getElementById('logo-tpl').innerHTML;
+
+  let composing = false, pendingRender = false;
+  app.addEventListener('compositionstart', () => { composing = true; });
+  app.addEventListener('compositionend', () => { composing = false; if (pendingRender) { pendingRender = false; render(); } });
+
+  function render() {
+    if (composing) { pendingRender = true; return; }
+    const a = document.activeElement;
+    const keep = a && a.id && app.contains(a) && (a.tagName === 'INPUT') ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
+    const strip = document.getElementById('strip');
+    if (strip) stripScroll = { date: strip.dataset.date, left: strip.scrollLeft };
+    draw();
+    if (keep) {
+      const el = document.getElementById(keep.id);
+      if (el) { el.focus({ preventScroll: true }); try { if (keep.s != null) el.setSelectionRange(keep.s, keep.e); } catch (e) { /* 검색칸 등 */ } }
+    }
+    placeStrip();
+  }
+
+  /** 시간 칸 스크롤: 같은 날이면 그대로, 새 날이면 선택한 시간이나 저녁 시간이 보이게 */
+  function placeStrip() {
+    const strip = document.getElementById('strip');
+    if (!strip) return;
+    if (stripScroll && stripScroll.date === S.date) { strip.scrollLeft = stripScroll.left; return; }
+    const target = S.start !== null ? S.start : Math.min(Math.max(CFG.openMin, 17 * 60), CFG.closeMin - 4 * 60);
+    const cell = strip.querySelector(`[data-slot="${target}"]`);
+    if (cell) strip.scrollLeft = Math.max(0, cell.offsetLeft - 24);
+  }
+
+  function draw() {
+    if (!CFG) { app.innerHTML = header(false) + (S.loadError ? errorBox(S.loadError, 'reload') : `<main class="body"><p class="loading">불러오는 중…</p></main>`); return; }
+    if (S.view === 'done') { app.innerHTML = renderDone(); return; }
+    app.innerHTML = header(true) + (S.tab === 'apply' ? renderForm() : renderList());
+  }
+
+  function header(withTabs) {
+    return `
+      <header class="top">
+        <div class="brand" role="img" aria-label="틈새 로고">${LOGO}</div>
+        <h1 class="title">[직장인극단 틈새] 대관신청 시스템</h1>
+        ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
+          <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
+          <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
+        </div>` : ''}
+      </header>`;
+  }
+
+  function errorBox(err, action) {
+    return `<main class="body"><div class="note stop" role="alert" style="margin-top:20px"><strong>${esc(err.msg || '문제가 생겼어요')}</strong>
+      ${err.code === 'CONFIG' ? '운영진이 확인해야 하는 문제예요.' : '잠시 후 다시 시도해 주세요.'}
+      <div style="margin-top:12px"><button type="button" class="btn" data-act="${action}">다시 시도</button></div></div></main>`;
+  }
+
+  function renderCalendar() {
+    const m1 = S.month, g = gridStart(m1), mm = parse(m1).getUTCMonth();
+    const STAT = { free: '가능', some: '일부', full: '마감', off: '', unknown: '' };
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(g, i), dt = parse(d), dow = dt.getUTCDay();
+      if (i >= 35 && dt.getUTCMonth() !== mm) break;          // 마지막 줄이 전부 다음 달이면 생략
+      const other = dt.getUTCMonth() !== mm;
+      const st = dayStatus(d);
+      const dis = st === 'off' || st === 'full' || other;
+      cells.push(`<button type="button" class="cal-day st-${st}${other ? ' other' : ''}${d === CFG.today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}"
+        data-date="${d}" aria-pressed="${d === S.date}" ${dis ? 'disabled' : ''} aria-label="${esc(longDate(d))} ${STAT[st] || '선택 불가'}">
+        <span class="n">${dt.getUTCDate()}</span><span class="s">${other ? '' : STAT[st]}</span></button>`);
+    }
+    const thisMonth = monthOf(CFG.today);
+    const err = MONTH_ERR[m1];
+    return `
+      <div class="card cal${LOADING.has(m1) ? ' is-loading' : ''}">
+        <div class="cal-head">
+          <button type="button" class="icon-btn" data-month="-1" aria-label="이전 달" ${m1 <= thisMonth ? 'disabled' : ''}>‹</button>
+          <strong>${parse(m1).getUTCFullYear()}. ${pad(mm + 1)}</strong>
+          <button type="button" class="icon-btn" data-month="1" aria-label="다음 달" ${addMonths(m1, 1) > lastDay() ? 'disabled' : ''}>›</button>
+        </div>
+        <div class="cal-dow" aria-hidden="true">${DOW.map((x, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${x}</span>`).join('')}</div>
+        <div class="cal-grid">${cells.join('')}</div>
+        <div class="legend cal-legend" aria-hidden="true"><span><i class="lg free"></i>가능</span><span><i class="lg some"></i>일부 예약</span><span><i class="lg full"></i>마감</span></div>
+        ${err ? `<div class="note stop" role="alert" style="margin:0 16px 16px"><strong>${esc(err.msg || '일정을 불러오지 못했어요')}</strong><div style="margin-top:10px"><button type="button" class="btn" data-act="reloadMonth">다시 시도</button></div></div>` : ''}
+      </div>`;
+  }
+
+  function renderSlots(c) {
+    if (!c.loaded) return `<div class="card"><p class="loading" style="padding:24px 0">${LOADING.has(S.month) ? '불러오는 중…' : '일정을 불러오지 못했어요'}</p></div>`;
+    const cells = [];
+    for (let m = CFG.openMin; m < CFG.closeMin; m += SLOT) {
+      const busy = slotBusy(S.date, m);
+      const sel = S.start !== null && m >= S.start && m < S.end;
+      const label = `${hm(m)}~${hm(m + SLOT)} ${busy ? (busy.past ? '지난 시간' : '예약됨') : sel ? '선택됨' : '가능'}`;
+      cells.push(`<div class="slot-col${m % 60 === 0 ? ' hour' : ''}">
+        <span class="slot-h" aria-hidden="true">${m % 60 === 0 ? m / 60 : ''}</span>
+        <button type="button" class="slot${busy ? ' busy' : ''}${sel ? ' sel' : ''}${sel && m === S.start ? ' first' : ''}${sel && m + SLOT === S.end ? ' last' : ''}"
+          data-slot="${m}" aria-pressed="${sel}" aria-label="${label}" ${busy ? 'aria-disabled="true"' : ''}></button></div>`);
+    }
+    const list = c.evs.length
+      ? c.evs.map(ev => `<li><time>${ev.all ? '종일' : hm(ev.s) + '–' + hm(ev.e)}</time><span>${esc(ev.t)}</span><span class="tag">${esc(ev.cal)}</span></li>`).join('')
+      : `<li><span class="empty">이날은 비어 있어요</span></li>`;
+    const pickHint = S.start === null ? '시작 칸을 누르고, 끝나는 칸을 눌러요' : S.awaitEnd ? '끝나는 칸을 눌러요. 30분이면 그대로 두세요' : '다시 누르면 새로 골라요';
+    return `
+      <div class="card slots">
+        <div class="slots-head">
+          <strong>${longDate(S.date)}</strong>
+          <span class="sel-sum">${S.start !== null ? `${hm(S.start)}–${hm(S.end)} · ${dur(S.end - S.start)}` : '시간 선택'}</span>
+        </div>
+        <div class="strip" id="strip" data-date="${S.date}" role="group" aria-label="30분 단위 시간 칸">${cells.join('')}<div class="slot-col end"><span class="slot-h" aria-hidden="true">${CFG.closeMin / 60}</span></div></div>
+        <p class="slot-hint${S.slotNote ? ' warn' : ''}" aria-live="polite">${esc(S.slotNote || pickHint)}</p>
+        <div class="legend" aria-hidden="true"><span><i class="lg free"></i>가능</span><span><i class="lg busy"></i>예약됨</span><span><i class="lg sel"></i>선택</span></div>
+        <ul class="events">${list}</ul>
+      </div>`;
+  }
+
+  function renderForm() {
+    const c = check();
+    let status = '';
+    if (c.has && c.past) status = `<p class="status bad" role="status"><span class="sym">!</span><span>이미 지난 시간이에요. 다른 시간을 골라 주세요.</span></p>`;
+    else if (c.has && c.clash.length) status = `<p class="status bad" role="status"><span class="sym">!</span><span>${c.clash.map(ev => esc(evLabel(ev))).join(', ')} 일정과 겹쳐요. 다른 시간을 골라 주세요.</span></p>`;
+    const warn = c.before.length && !S.guest ? `<div class="note warn"><strong>${hm(c.before[0].s)} ${esc(c.before[0].t)} 직전 시간이에요</strong>공식 일정 직전 ${CFG.warnBeforeMin}분은 담당자와 상의한 뒤 이용해 주세요. 신청은 할 수 있어요.</div>` : '';
+    const exceptionBlock = c.restricted && !S.guest ? `
+      <p class="label">공연 기간 예외</p>
+      <div class="note warn" style="margin:0 0 12px"><strong>${esc(c.restricted.name)} 한 달 전 기간이에요</strong>이 기간에는 아래에 해당할 때만 대관할 수 있어요.</div>
+      <div class="card" role="radiogroup" aria-label="공연 기간 예외">
+        ${CFG.exceptions.map((a, i) => `<label class="choice"><input type="radio" name="exc" value="${i}" ${S.exception === i ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
+      </div>` : '';
+    const chips = CFG.purposes.concat('직접 입력').map(p => `<button type="button" class="chip" data-purpose="${esc(p)}" aria-pressed="${S.purpose === p}">${esc(p)}</button>`).join('');
+    const etc = S.purpose === '직접 입력' ? `<div class="row purpose-etc"><input type="text" id="purposeEtc" maxlength="30" aria-label="용도 직접 입력" placeholder="예: 소품 정리" style="text-align:left" value="${esc(S.purposeEtc)}"></div>` : '';
+    const guestNote = S.guest ? `<div class="note stop"><strong>극장장에게 별도 문의해 주세요</strong>외부인이 함께 이용하면 틈새인 대관(유료)이에요. 이 신청서로는 접수되지 않아요.</div>` : '';
+    const newbieBlock = S.newbie && !S.guest ? `
+      <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적" style="margin-top:10px">
+        ${CFG.newbiePurposes.map((a, i) => `<label class="choice"><input type="radio" name="newbie" value="${i}" ${S.newbiePurpose === i ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
+      </div>
+      <p class="help">신입단원끼리는 이 두 목적일 때만 대관할 수 있어요. 극장 비밀번호는 신청자에게만 공유돼요.</p>` : '';
+    const err = S.submitError;
+    const errNote = err ? `<div class="note stop" role="alert"><strong>${esc(err.msg)}</strong>${err.extra && err.extra.clash ? esc(err.extra.clash.join(', ')) : ''}${err.code === 'NETWORK' ? '신청이 들어갔는지 확실하지 않아요. 다시 누르면 중복 없이 처리돼요. 예약 내역에서도 확인할 수 있어요.' : ''}</div>` : '';
+
+    return `
+      <main class="body${S.sending ? ' locked' : ''}" ${S.sending ? 'aria-busy="true"' : ''}>
+        <p class="label">날짜</p>
+        ${renderCalendar()}
+
+        <p class="label">시간 <b>30분 단위</b></p>
+        ${renderSlots(c)}
+        ${S.guest ? '' : status}
+        ${warn}
+        ${exceptionBlock}
+
+        <p class="label">신청자</p>
+        <div class="card">
+          <label class="row"><span class="k">기수</span><input id="gi" inputmode="numeric" autocomplete="off" placeholder="23" value="${esc(S.gi)}" aria-label="기수"><span class="suffix">기</span></label>
+          <label class="row"><span class="k">이름</span><input type="text" id="name" maxlength="20" autocomplete="name" placeholder="홍길동" value="${esc(S.name)}" aria-label="이름"></label>
+        </div>
+
+        <p class="label">용도</p>
+        <div class="card">
+          <div class="chips">${chips}</div>
+          ${etc}
+          <div class="row"><span class="k">총 이용 인원 (본인 포함)</span>
+            <span class="stepper"><button type="button" data-people="-1" aria-label="한 명 줄이기">−</button><output>${S.people}명</output><button type="button" data-people="1" aria-label="한 명 늘리기">+</button></span>
+          </div>
+        </div>
+
+        <p class="label">이용자</p>
+        <div class="card">
+          <label class="row"><span class="k">외부인도 함께 이용해요</span><input type="checkbox" class="switch" id="guest" ${S.guest ? 'checked' : ''}></label>
+          <label class="row"><span class="k">신입단원끼리만 이용해요</span><input type="checkbox" class="switch" id="newbie" ${S.newbie ? 'checked' : ''}></label>
+        </div>
+        ${guestNote}
+        ${newbieBlock}
+
+        <ul class="rules">
+          <li>이 페이지는 틈새 단원들을 위한 내부대관 시스템입니다. 외부인이 함께하면 극장장에게 문의해 주세요.</li>
+          <li>우선순위가 높은 일정이 생기면 확정된 대관도 취소될 수 있어요. 담당자가 따로 연락드려요.</li>
+          ${CFG.rulesUrl ? `<li><a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
+          ${CFG.extRulesUrl ? `<li><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
+        </ul>
+        ${errNote}
+      </main>
+      <div class="dock">
+        <p class="sum${c.blocking ? ' bad' : ''}" aria-live="polite">${S.sending ? '신청 중…' : c.ok ? `${mdw(S.date)} ${hm(S.start)}–${hm(S.end)} · ${esc(purposeText())}` : c.reason}</p>
+        <button type="button" class="btn" id="submit" ${c.ok && !S.sending ? '' : 'disabled'}>${S.sending ? '신청 중…' : '신청하기'}</button>
+      </div>`;
+  }
+
+  function renderDone() {
+    const b = S.lastBooking;
+    return `
+      <main class="done">
+        <div class="check" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>대관이 확정됐어요</h2>
+        <p>틈새 대관 캘린더에 등록했어요.</p>
+        <div class="card summary">
+          <div class="row"><span class="k">날짜</span><span class="v">${mdw(b.date)}</span></div>
+          <div class="row"><span class="k">시간</span><span class="v">${hm(b.s)}–${hm(b.e)}</span></div>
+          <div class="row"><span class="k">신청자</span><span class="v">${esc(b.gi)}기 ${esc(b.name)}</span></div>
+          <div class="row"><span class="k">용도</span><span class="v">${esc(b.purpose)} · ${b.people}명</span></div>
+          ${b.newbie ? `<div class="row"><span class="k">신입단원 단독</span><span class="v">${esc(b.newbie)}</span></div>` : ''}
+        </div>
+        <p class="help">취소는 '예약 내역'에서 할 수 있어요.</p>
+        <div style="margin-top:28px">
+          <button type="button" class="btn" data-act="again">처음으로</button>
+          <button type="button" class="btn ghost" data-act="toList">예약 내역 보기</button>
+        </div>
+      </main>`;
+  }
+
+  function renderList() {
+    let body;
+    if (S.listLoading && !LIST) body = `<p class="loading">불러오는 중…</p>`;
+    else if (S.listError) body = `<div class="note stop" role="alert"><strong>${esc(S.listError.msg)}</strong><div style="margin-top:12px"><button type="button" class="btn" data-act="reloadList">다시 시도</button></div></div>`;
+    else body = listBody();
+    return `
+      <main class="body">
+        <p class="label">${md(CFG.today)} 이후 단원 대관</p>
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="vh">검색</span>
+          <input id="q" type="search" placeholder="이름, 기수, 용도로 찾기" value="${esc(S.q)}" autocomplete="off">
+        </label>
+        <label class="filter"><span>취소된 예약도 보기</span><input type="checkbox" class="switch" id="showCancelled" ${S.showCancelled ? 'checked' : ''}></label>
+        <div id="listBody">${body}</div>
+        <p class="help">시간을 바꾸려면 취소한 뒤 다시 신청해 주세요. 다른 사람의 예약은 취소하지 마세요. 취소한 시각이 기록돼요.</p>
+      </main>`;
+  }
+
+  function listBody() {
+    if (!LIST) return '';
+    const tokens = S.q.trim().split(/\s+/).filter(Boolean);
+    const rows = LIST
+      .filter(b => S.showCancelled || b.status === 'ok')
+      .filter(b => { const hay = `${b.gi}기 ${b.name} ${b.purpose}`; return tokens.every(t => hay.includes(t)); })
+      .slice().sort((a, b) => a.date.localeCompare(b.date) || a.s - b.s);
+    if (!rows.length) return `<p class="list-head">&nbsp;</p><div class="empty-state">${tokens.length ? `'${esc(S.q.trim())}'로 찾은 예약이 없어요.` : '예정된 예약이 없어요.'}</div>`;
+    const groups = [];
+    rows.forEach(b => { const g = groups[groups.length - 1]; if (g && g.date === b.date) g.items.push(b); else groups.push({ date: b.date, items: [b] }); });
+    const PILL = { 'cancel-op': ['cancel-op', '운영진 취소'], 'cancel-me': ['cancel-me', '본인 취소'] };
+    return groups.map(g => `
+      <p class="list-head">${mdw(g.date)}</p>
+      <div class="card">${g.items.map(b => `
+        <div class="item${b.status === 'ok' ? '' : ' off'}">
+          <div class="main">
+            <time>${hm(b.s)}–${hm(b.e)}</time>
+            <p>${esc(b.gi)}기 ${esc(b.name)} · ${esc(b.purpose)} · ${b.people}명</p>
+            ${b.status === 'cancel-op' ? '<p>우선순위가 높은 일정과 겹쳐 운영진이 취소했어요.</p>' : ''}
+            ${PILL[b.status] ? `<span class="pill ${PILL[b.status][0]}">${PILL[b.status][1]}</span>` : ''}
+          </div>
+          ${b.status === 'ok' ? `<button type="button" class="cancel" data-cancel="${esc(b.id)}" aria-label="${esc(mdw(b.date) + ' ' + b.name)} 예약 취소">취소</button>` : ''}
+        </div>`).join('')}
+      </div>`).join('');
+  }
+
+  // ---------- 동작
+  async function submit() {
+    const c = check();
+    if (!c.ok || S.sending) return;
+    S.sending = true; S.submitError = null;
+    if (!S.requestId) S.requestId = newRequestId();
+    if (document.activeElement) document.activeElement.blur();
+    render();
+    try {
+      const data = await call('POST', {
+        action: 'book', requestId: S.requestId, gi: S.gi.trim(), name: S.name.trim(), date: S.date, start: S.start, end: S.end,
+        purpose: purposeText(), people: S.people, guest: S.guest, newbieOnly: S.newbie, newbiePurpose: S.newbiePurpose,
+        exception: c.restricted ? S.exception : null
+      });
+      S.lastBooking = data.booking; S.view = 'done'; S.requestId = null; LIST = null;
+      invalidate(S.date);
+      window.scrollTo(0, 0);
+    } catch (e) {
+      S.submitError = e;
+      if (!['NETWORK', 'SERVER', 'BUSY'].includes(e.code)) S.requestId = null; // 결과가 확실한 오류면 새 신청으로
+      if (e.code === 'CLASH') { invalidate(S.date); await loadMonth(S.month, true); }
+      if (['RESTRICTED', 'INVALID', 'NEWBIE'].includes(e.code)) { await refreshConfig(); }
+    }
+    S.sending = false;
+    render();
+    if (S.view === 'done') loadMonth(S.month);
+  }
+
+  function formChanged() { if (S.sending) return; S.submitError = null; S.requestId = null; }
+
+  app.addEventListener('click', async e => {
+    const t = e.target.closest('button');
+    if (!t || t.disabled) return;
+    if (t.dataset.act === 'reload') return loadConfig();
+    if (t.dataset.act === 'reloadList') return loadList();
+    if (t.dataset.act === 'reloadMonth') { await loadMonth(S.month, true); return; }
+    if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date }; S = Object.assign(fresh(), keep); render(); await loadMonth(S.month); return; }
+    if (t.dataset.act === 'toList') { const n = S.lastBooking.name; S = Object.assign(fresh(), { month: S.month, date: S.date, tab: 'list', q: n }); render(); loadList(); return; }
+    if (t.dataset.tab) { S.tab = t.dataset.tab; render(); if (S.tab === 'list') loadList(); else loadMonth(S.month); return; }
+    if (t.dataset.date) { if (t.dataset.date !== S.date) { S.date = t.dataset.date; S.exception = null; clearSel(); } formChanged(); render(); return; }
+    if (t.dataset.month) {
+      S.month = addMonths(S.month, Number(t.dataset.month));
+      render(); await loadMonth(S.month); return;
+    }
+    if (t.dataset.slot !== undefined) { tapSlot(Number(t.dataset.slot)); formChanged(); render(); return; }
+    if (t.dataset.purpose) { S.purpose = t.dataset.purpose; formChanged(); render(); if (S.purpose === '직접 입력') document.getElementById('purposeEtc')?.focus(); return; }
+    if (t.dataset.people) { S.people = Math.max(1, Math.min(60, S.people + Number(t.dataset.people))); formChanged(); render(); return; }
+    if (t.dataset.cancel) { openSheet(t.dataset.cancel); return; }
+    if (t.id === 'submit') { submit(); return; }
+  });
+
+  app.addEventListener('input', e => {
+    const id = e.target.id;
+    if (id === 'gi') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); S.gi = e.target.value; formChanged(); refreshDock(); }
+    if (id === 'name') { S.name = e.target.value; formChanged(); refreshDock(); }
+    if (id === 'purposeEtc') { S.purposeEtc = e.target.value; formChanged(); refreshDock(); }
+    if (id === 'q') { S.q = e.target.value; document.getElementById('listBody').innerHTML = listBody(); }
+  });
+
+  app.addEventListener('change', e => {
+    const id = e.target.id;
+    if (id === 'guest') { S.guest = e.target.checked; formChanged(); render(); }
+    if (id === 'newbie') { S.newbie = e.target.checked; if (!S.newbie) S.newbiePurpose = null; formChanged(); render(); }
+    if (id === 'showCancelled') { S.showCancelled = e.target.checked; render(); }
+    if (e.target.name === 'exc') { S.exception = Number(e.target.value); formChanged(); render(); }
+    if (e.target.name === 'newbie') { S.newbiePurpose = Number(e.target.value); formChanged(); render(); }
+  });
+
+  function refreshDock() {
+    const c = check();
+    const sum = app.querySelector('.dock .sum'), btn = document.getElementById('submit');
+    if (!sum || !btn) return;
+    sum.className = 'sum' + (c.blocking ? ' bad' : '');
+    sum.textContent = c.ok ? `${mdw(S.date)} ${hm(S.start)}–${hm(S.end)} · ${purposeText()}` : c.reason;
+    btn.disabled = !c.ok || S.sending;
+    const note = app.querySelector('.body > .note.stop[role="alert"]');
+    if (note && !S.submitError) note.remove();
+  }
+
+  // ---------- 취소 확인 시트
+  const scrim = document.getElementById('scrim');
+  const sheetName = document.getElementById('sheet-name');
+  const sheetOk = document.getElementById('sheet-ok');
+  const sheetErr = document.getElementById('sheet-err');
+  let cancelItem = null, cancelling = false;
+  function openSheet(id) {
+    cancelItem = (LIST || []).find(b => b.id === id); if (!cancelItem) return;
+    document.getElementById('sheet-desc').textContent = `${mdw(cancelItem.date)} ${hm(cancelItem.s)}–${hm(cancelItem.e)} ${cancelItem.gi}기 ${cancelItem.name} 예약이 캘린더에서도 지워져요. 확인을 위해 신청자 이름을 적어 주세요.`;
+    sheetName.value = ''; sheetOk.disabled = true; sheetOk.textContent = '예약 취소'; sheetErr.textContent = '';
+    scrim.hidden = false; sheetName.focus();
+  }
+  function closeSheet() { if (!cancelling) scrim.hidden = true; }
+  document.getElementById('sheet-close').onclick = closeSheet;
+  scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scrim.hidden) closeSheet(); });
+  const norm = v => String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  sheetName.addEventListener('input', () => { sheetOk.disabled = cancelling || norm(sheetName.value) !== norm(cancelItem.name); sheetErr.textContent = ''; });
+  sheetOk.onclick = async () => {
+    if (cancelling) return;
+    cancelling = true; sheetOk.disabled = true; sheetOk.textContent = '취소 중…';
+    try {
+      await call('POST', { action: 'cancel', id: cancelItem.id, name: norm(sheetName.value) });
+      cancelling = false; scrim.hidden = true;
+      invalidate(cancelItem.date);
+      await loadList();
+    } catch (e) {
+      cancelling = false; sheetOk.textContent = '예약 취소'; sheetOk.disabled = false;
+      sheetErr.textContent = e.msg || '취소하지 못했어요. 다시 시도해 주세요.';
+      if (e.code === 'NOT_FOUND' || e.code === 'PAST') { sheetOk.disabled = true; loadList(); }
+    }
+  };
+
+  // 화면을 5분 넘게 가려 두었다가 다시 보면 최신 정보로 맞춘다
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!CFG || Date.now() - hiddenAt < 5 * 60 * 1000) return;
+    await refreshConfig();
+    MONTH_OK.clear();
+    await loadMonth(S.month, true);
+    if (S.tab === 'list') loadList();
+  });
+
+  loadConfig();
+})();
+</script>
+</body>
+</html>
