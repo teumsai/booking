@@ -44,7 +44,7 @@
   /* ---------- 앱 ---------- */
   .app { min-height: 100%; display: flex; flex-direction: column; }
   .top { padding: 56px 20px 8px; }
-  .brand { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
   .brand svg { height: 24px; width: auto; display: block; }
   .brand span { font-size: 13px; font-weight: 600; color: #590d12; letter-spacing: 0; }
   .title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.25; }
@@ -611,8 +611,8 @@
   function header(withTabs) {
     return `
       <header class="top">
-        <div class="brand" role="img" aria-label="틈새 로고">${LOGO}</div>
-        <h1 class="title">틈새 단원 대관</h1>
+        <div class="brand">${LOGO}
+          <h1 class="title">틈새 단원 대관</h1></div>
         ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
           <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
           <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
