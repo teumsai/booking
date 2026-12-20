@@ -313,12 +313,24 @@
   .slots .legend .lg.busy { background: repeating-linear-gradient(135deg, #c7c7cc 0 2px, #e5e5ea 2px 4px); }
   .slots .legend .lg.sel { background: var(--blue); }
   .slots .events { margin: 10px 16px 6px; }
+  #confirmed { width:min(360px,calc(100% - 36px)); box-sizing:border-box; border:0; border-radius:24px; padding:28px 22px 20px; text-align:center; color:var(--ink); background:white; box-shadow:0 18px 65px #10263b26; }
+  #confirmed::backdrop { background:rgba(15,23,35,.46); }
+  #confirmed h2 { margin:0; font-size:22px; }
+  #confirmed time { display:block; margin:9px 0 18px; color:var(--blue); font-weight:600; font-size:16px; }
+  #confirmed p { font-size:15px; line-height:1.6; word-break:keep-all; margin:0 0 22px; color:#454951; }
+  body:has(#confirmed[open]) { overflow:hidden; }
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
 <template id="logo-tpl"><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg></template>
 
+<dialog id="confirmed" aria-labelledby="confirmed-title" aria-describedby="confirmed-time confirmed-info">
+  <h2 id="confirmed-title">대관이 확정됐어요</h2>
+  <time id="confirmed-time"></time>
+  <p id="confirmed-info">틈새 공식 일정으로 대관이 취소될 경우<br>운영진이 별도로 연락드릴게요.</p>
+  <form method="dialog"><button class="btn" autofocus>확인</button></form>
+</dialog>
 <div class="scrim" id="scrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="grab"></div>
@@ -733,7 +745,7 @@
           <div class="row"><span class="k">용도</span><span class="v">${esc(b.purpose)} · ${b.people}명</span></div>
           ${b.newbie ? `<div class="row"><span class="k">신입단원 단독</span><span class="v">${esc(b.newbie)}</span></div>` : ''}
         </div>
-        <p class="help">취소는 '예약 내역'에서 할 수 있어요.</p>
+        <p class="help">틈새 공식 일정으로 취소될 경우 운영진이 별도로 연락드릴게요.<br>직접 취소하려면 ‘예약 내역’을 열어 주세요.</p>
         <div style="margin-top:28px">
           <button type="button" class="btn" data-act="again">처음으로</button>
           <button type="button" class="btn ghost" data-act="toList">예약 내역 보기</button>
@@ -811,7 +823,13 @@
     }
     S.sending = false;
     render();
-    if (S.view === 'done') loadMonth(S.month);
+    if (S.view === 'done') {
+      const b = S.lastBooking;
+      const notice = document.getElementById('confirmed');
+      document.getElementById('confirmed-time').textContent = mdw(b.date) + ' ' + hm(b.s) + '–' + hm(b.e);
+      if (notice.showModal) notice.showModal();
+      loadMonth(S.month);
+    }
   }
 
   function formChanged() { if (S.sending) return; S.submitError = null; S.requestId = null; }
