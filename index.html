@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<title>틈새 단원 대관</title>
+<title>[단원용] 틈새 대관시스템</title>
 <meta name="description" content="빈 시간을 확인하고 대관을 신청하세요. 예약 조회와 취소도 여기서 할 수 있어요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -360,6 +360,8 @@
   .preview .slot:not(.busy)::after { content:none; }
   .preview .slot { cursor:default; }
   .preview .slots-head span { font-size:14px; color:var(--muted); }
+  .brand .member-badge { display:inline-flex; align-items:center; padding:4px 9px; border-radius:99px; background:#e5e5ea; color:#52525b; font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; }
+  @media (max-width: 360px) { .brand { gap:8px; } }
 </style>
 </head>
 <body>
@@ -687,7 +689,7 @@
     return `
       <header class="top">
         <div class="brand">${LOGO}
-          <h1 class="title">틈새 단원 대관</h1></div>
+          <h1 class="title">틈새 대관시스템</h1><span class="member-badge">단원용</span></div>
         ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
           <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
           <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
