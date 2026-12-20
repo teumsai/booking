@@ -51,8 +51,8 @@
   .title { font-size: clamp(17px, 5.4vw, 22px); white-space: nowrap; letter-spacing: -0.02em; }
   .brand { color: var(--ink); }
 
-  .segment { display: grid; grid-template-columns: 1fr 1fr; background: rgba(118, 118, 128, 0.12); border-radius: 9px; padding: 2px; margin: 20px 0 4px; }
-  .segment button { border: 0; background: transparent; border-radius: 7px; padding: 7px 0; font-size: 14px; font-weight: 500; }
+  .segment { display: grid; grid-template-columns: .75fr 1fr 1.35fr; background: rgba(118, 118, 128, 0.12); border-radius: 9px; padding: 2px; margin: 20px 0 4px; }
+  .segment button { min-height:40px; white-space:nowrap; border: 0; background: transparent; border-radius: 7px; padding: 7px 0; font-size: 14px; font-weight: 500; }
   .segment button[aria-selected="true"] { background: var(--card); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
 
   .body { padding: 0 20px 32px; flex: 1; }
@@ -319,6 +319,15 @@
   #confirmed time { display:block; margin:9px 0 18px; color:var(--blue); font-weight:600; font-size:16px; }
   #confirmed p { font-size:15px; line-height:1.6; word-break:keep-all; margin:0 0 22px; color:#454951; }
   body:has(#confirmed[open]) { overflow:hidden; }
+  .guide { word-break:keep-all; line-height:1.55; }
+  .guide h2 { margin:18px 0 6px; font-size:20px; }
+  .guide p { margin:0 0 12px; font-size:15px; color:#454951; }
+  .guide .card { padding:18px; margin:18px 0; }
+  .guide h3 { font-size:17px; margin:0 0 12px; }
+  .guide ol { padding:0; margin:0 0 18px; list-style:none; counter-reset:step; }
+  .guide li { position:relative; padding-left:32px; margin:12px 0; font-size:15px; }
+  .guide li::before { counter-increment:step; content:counter(step); position:absolute; left:0; width:23px; text-align:center; border-radius:50%; background:var(--blue-soft); color:var(--blue); font-weight:600; }
+  .guide .fine { font-size:14px; color:#575c66; }
 </style>
 </head>
 <body>
@@ -580,7 +589,7 @@
   function draw() {
     if (!CFG) { app.innerHTML = header(false) + (S.loadError ? errorBox(S.loadError, 'reload') : `<main class="body"><p class="loading">불러오는 중…</p></main>`); return; }
     if (S.view === 'done') { app.innerHTML = renderDone(); return; }
-    app.innerHTML = header(true) + (S.tab === 'apply' ? renderForm() : renderList());
+    app.innerHTML = header(true) + (S.tab === 'apply' ? renderForm() : S.tab === 'guide' ? renderGuide() : renderList());
   }
 
   function header(withTabs) {
@@ -591,6 +600,7 @@
         ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
           <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
           <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
+          <button role="tab" type="button" data-tab="guide" aria-selected="${S.tab === 'guide'}">변경·취소 안내</button>
         </div>` : ''}
       </header>`;
   }
@@ -745,11 +755,32 @@
           <div class="row"><span class="k">용도</span><span class="v">${esc(b.purpose)} · ${b.people}명</span></div>
           ${b.newbie ? `<div class="row"><span class="k">신입단원 단독</span><span class="v">${esc(b.newbie)}</span></div>` : ''}
         </div>
-        <p class="help">틈새 공식 일정으로 취소될 경우 운영진이 별도로 연락드릴게요.<br>직접 취소하려면 ‘예약 내역’을 열어 주세요.</p>
+        <p class="help">틈새 공식 일정으로 취소될 경우 운영진이 별도로 연락드릴게요.<br>변경하려면 ‘예약 내역’에서 취소한 뒤 다시 신청해 주세요.</p>
         <div style="margin-top:28px">
           <button type="button" class="btn" data-act="again">처음으로</button>
-          <button type="button" class="btn ghost" data-act="toList">예약 내역 보기</button>
+          <button type="button" class="btn ghost" data-act="toList">예약 내역 보기 · 취소하기</button>
         </div>
+      </main>`;
+  }
+
+  function renderGuide() {
+    return `
+      <main class="body guide">
+        <h2>날짜나 시간을 바꾸려면</h2>
+        <p>‘신청’ 탭에서 원하는 시간이 비어 있는지 먼저 확인하세요. 기존 예약을 <strong>취소한 뒤 다시 신청</strong>해 주세요.</p>
+        <p class="fine">취소한 시간은 다른 단원도 바로 예약할 수 있어요.</p>
+        <section class="card">
+          <h3>예약 취소 방법</h3>
+          <ol>
+            <li>‘예약 내역’에서 이름을 검색해요.</li>
+            <li>본인 예약의 날짜와 시간을 확인하고 <strong>취소</strong>를 눌러요.</li>
+            <li>신청자 이름을 입력하고 <strong>예약 취소</strong>를 눌러요.</li>
+          </ol>
+          <button type="button" class="btn" data-tab="list">예약 내역에서 내 예약 찾기</button>
+        </section>
+        <h3>취소됐는지 확인하려면</h3>
+        <p>예약 내역에서 <strong>취소된 예약도 보기</strong>를 켜면 ‘본인 취소’ 또는 ‘운영진 취소’로 표시돼요.</p>
+        <p class="fine">이용 시간이 끝난 예약은 취소할 수 없어요. 틈새 공식 일정으로 대관이 취소되면 운영진이 별도로 연락드려요.</p>
       </main>`;
   }
 
@@ -842,7 +873,7 @@
     if (t.dataset.act === 'reloadMonth') { await loadMonth(S.month, true); return; }
     if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date }; S = Object.assign(fresh(), keep); render(); await loadMonth(S.month); return; }
     if (t.dataset.act === 'toList') { const n = S.lastBooking.name; S = Object.assign(fresh(), { month: S.month, date: S.date, tab: 'list', q: n }); render(); loadList(); return; }
-    if (t.dataset.tab) { S.tab = t.dataset.tab; render(); if (S.tab === 'list') loadList(); else loadMonth(S.month); return; }
+    if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'list') loadList(); else if (S.tab === 'apply') loadMonth(S.month); return; }
     if (t.dataset.date) { if (t.dataset.date !== S.date) { S.date = t.dataset.date; S.exception = null; clearSel(); } formChanged(); render(); return; }
     if (t.dataset.month) {
       S.month = addMonths(S.month, Number(t.dataset.month));
