@@ -343,6 +343,9 @@
   .sheet-actions .btn { background:#e3e6eb; color:var(--ink); padding:14px 6px; }
   .sheet-actions .btn-red { padding:14px 6px; background:#c52f31; }
   .sheet-actions .btn-red:disabled { background:#e5e5ea; color:#696971; }
+  .preview .slot:not(.busy)::after { content:none; }
+  .preview .slot { cursor:default; }
+  .preview .slots-head span { font-size:14px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -450,17 +453,54 @@
 
   const seoulToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
+  // 미리보기 전용. 예약자·일정 제목·서버 응답은 저장하지 않는다.
+  const previewKey = 'teumsai.booking.slots.v1';
+  const previewTTL = 180000;
+  function savePreview() {
+    try {
+      const {today, openMin, closeMin} = CFG;
+      const slots = {};
+      for (let d = today; monthOf(d) === monthOf(today) && !dayOff(d); d = addDays(d, 1)) {
+        if (!dayLoaded(d)) continue;
+        let bits = '';
+        for (let m = openMin; m < closeMin; m += SLOT) bits += slotBusy(d, m) ? '1' : '0';
+        slots[d] = bits;
+      }
+      localStorage.setItem(previewKey, JSON.stringify({at:Date.now(), today, openMin, closeMin, slots}));
+    } catch (_) { /* 저장이 차단된 브라우저도 실시간 조회는 계속한다. */ }
+  }
+  function previewHTML() {
+    try {
+      const v = JSON.parse(localStorage.getItem(previewKey));
+      if (!v || v.today !== CFG.today || Date.now() < v.at || Date.now() - v.at > previewTTL) return '';
+      const a = v.openMin, b = v.closeMin, bits = v.slots[S.date];
+      if (![a,b].every(x => Number.isInteger(x) && x >= 0 && x <= 1440 && x % SLOT === 0)
+          || typeof bits !== 'string' || bits.length !== (b-a)/SLOT || !/^[01]+$/.test(bits)) return '';
+      const now = new Date(Date.now()+9*3600000);
+      const min = now.getUTCHours()*60 + now.getUTCMinutes() + now.getUTCSeconds()/60;
+      const cells = Array.from(bits, (bit,i) => {
+        const m = a+i*SLOT, blocked = bit === '1' || (S.date === v.today && m < min);
+        return `<div class="slot-col"><span class="slot-h">${m%60 ? '' : m/60}</span><span class="slot${blocked ? ' busy' : ''}" data-slot="${m}"></span></div>`;
+      }).join('');
+      return `<div class="card slots preview"><div class="slots-head"><strong>${mdw(S.date)}</strong><span>최근 시간표</span></div>
+        <p class="slot-hint" role="status">최신 일정 확인 후 시간을 선택할 수 있어요.</p>
+        <div class="strip" id="strip" data-date="${S.date}" aria-hidden="true">${cells}</div></div>`;
+    } catch (_) { return ''; }
+  }
+
   let initializing = true, pickedEarly = false, changedDuringInit = false;
   async function loadConfig() {
     const today = seoulToday();
     CFG = { today, maxDays: 31 };
     S.month = monthOf(today);
     if (!S.date || monthOf(S.date) !== S.month) S.date = today;
-    S.loadError = null; render();
+    S.loadError = null;
     try {
       const guess = S.month;
       const pre = window.__INIT__; window.__INIT__ = null;     // 짧은 삽입 코드로 열면 첫 데이터가 함께 온다
-      const data = pre && pre.from === gridStart(guess) ? pre : await call('GET', { action: 'init', from: gridStart(guess), days: 42 });
+      const request = pre && pre.from === gridStart(guess) ? pre : call('GET', { action: 'init', from: gridStart(guess), days: 42 });
+      render();
+      const data = await request;
       if (!data?.config?.today || !data?.schedule?.days) throw new Error();
       if (changedDuringInit) { changedDuringInit = false; return loadConfig(); }
       CFG = data.config;
@@ -471,6 +511,7 @@
       initializing = false;
       if (S.month !== guess) await loadMonth(S.month);
       if (!pickedEarly) pickFirstOpenDay();
+      savePreview();
     } catch (e) { S.loadError = e; }
     render();
   }
@@ -500,6 +541,7 @@
     render();                                  // 누가 불렀든 끝나면 화면을 맞춘다
   }
   function invalidate(ymd) {                   // 신청·취소 뒤 그 날짜가 든 달을 새로 받게
+    try { localStorage.removeItem(previewKey); } catch (_) {}
     [monthOf(ymd), monthOf(addDays(ymd, 7)), monthOf(addDays(ymd, -7))].forEach(m => MONTH_OK.delete(m));
   }
 
@@ -618,9 +660,9 @@
       app.innerHTML = header(true) + (S.loadError ? errorBox(S.loadError, 'reload') :
         `<main class="body"><p class="label">날짜</p>${renderCalendar()}
           <p class="label">시간 <b>30분 단위</b></p>
-          <div class="card" role="status" style="padding:24px 12px;text-align:center;font-size:16px">
+          ${previewHTML() || `<div class="card" role="status" style="padding:24px 12px;text-align:center;font-size:16px">
             ${pickedEarly ? mdw(S.date) + ' 일정을 확인하고 있어요.' : '일정을 확인하는 동안 날짜를 먼저 골라 보세요.'}
-          </div></main>`);
+          </div>`}</main>`);
       return;
     }
     if (S.view === 'done') { app.innerHTML = renderDone(); return; }
@@ -869,7 +911,7 @@
   // ---------- 동작
   async function submit() {
     const c = check();
-    if (!c.ok || S.sending) return;
+    if (initializing || !c.ok || S.sending) return;
     S.sending = true; S.submitError = null;
     if (!S.requestId) S.requestId = newRequestId();
     if (document.activeElement) document.activeElement.blur();
