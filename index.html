@@ -166,7 +166,7 @@
   .dock .sum { font-size: 13px; color: var(--muted); text-align: center; margin: 0 0 10px; min-height: 18px; }
   .dock .sum.bad { color: var(--red); }
   .btn { width: 100%; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: 17px; font-weight: 600; padding: 15px 22px; }
-  .btn:disabled { background: #d1d1d6; color: #fff; cursor: default; }
+  .btn:disabled { background: #e5e7eb; color: #555e6c; cursor: default; }
   .btn.ghost { background: transparent; color: var(--blue); font-weight: 500; padding: 12px; }
   .btn.danger { background: transparent; color: var(--red); font-weight: 500; }
 
@@ -296,7 +296,10 @@
   .slot-col.end { width: 1px; }
   .slot-h { height: 18px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); width: max-content; }
   .slot { width: 32px; height: 44px; border: 0; border-radius: 6px; background: var(--fill); padding: 0; }
-  .slot-col.hour .slot { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.06); }
+  .slot:not(.busy):not(.sel), .slots .legend .lg.free { background: #d5f6e5; box-shadow: inset 0 0 0 1px #49a87d; color: #146b49; }
+  .slot:not(.busy):not(.sel)::after { content: "+"; font-size: 18px; }
+  .slot.sel.first::after { content: "✓"; color: white; font-size: 16px; }
+  .dock .sum { color: #343a43; font-weight: 600; font-size: 14px; }
   .slot.busy { background: repeating-linear-gradient(135deg, #d1d1d6 0 4px, #e5e5ea 4px 8px); cursor: not-allowed; box-shadow: none; }
   .slot.sel { background: var(--blue); box-shadow: none; border-radius: 0; }
   .slot.sel:not(.last) { width: 34px; }
@@ -306,7 +309,7 @@
   .slot-hint { font-size: 13px; color: var(--muted); margin: 6px 16px 0; min-height: 18px; }
   .slot-hint.warn { color: #b26a00; }
   .slots .legend { padding: 8px 16px 0; margin: 0; }
-  .slots .legend .lg.free { background: var(--fill); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+
   .slots .legend .lg.busy { background: repeating-linear-gradient(135deg, #c7c7cc 0 2px, #e5e5ea 2px 4px); }
   .slots .legend .lg.sel { background: var(--blue); }
   .slots .events { margin: 10px 16px 6px; }
@@ -518,7 +521,7 @@
     let reason = '';
     if (!loaded) reason = LOADING.has(S.month) ? '일정을 불러오는 중이에요' : '일정을 불러오지 못했어요';
     else if (S.guest) reason = '외부인 동반은 극장장에게 문의해 주세요';
-    else if (!has) reason = '시간 칸을 눌러 골라 주세요';
+    else if (!has) reason = '초록색 + 칸을 눌러 시간을 골라 주세요';
     else if (past) reason = '이미 지난 시간이에요';
     else if (clash.length) reason = '겹치는 일정이 있어요';
     else if (S.newbie && S.newbiePurpose === null) reason = '신입단원 단독 이용 목적을 골라 주세요';
@@ -611,7 +614,7 @@
         </div>
         <div class="cal-dow" aria-hidden="true">${DOW.map((x, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${x}</span>`).join('')}</div>
         <div class="cal-grid">${cells.join('')}</div>
-        <div class="legend cal-legend" aria-hidden="true"><span><i class="lg free"></i>가능</span><span><i class="lg some"></i>일부 예약</span><span><i class="lg full"></i>마감</span></div>
+        <div class="legend cal-legend" aria-hidden="true"><span><i class="lg free"></i>예약 가능</span><span><i class="lg some"></i>일부 예약</span><span><i class="lg full"></i>마감</span></div>
         ${err ? `<div class="note stop" role="alert" style="margin:0 16px 16px"><strong>${esc(err.msg || '일정을 불러오지 못했어요')}</strong><div style="margin-top:10px"><button type="button" class="btn" data-act="reloadMonth">다시 시도</button></div></div>` : ''}
       </div>`;
   }
@@ -631,7 +634,7 @@
     const list = c.evs.length
       ? c.evs.map(ev => `<li><time>${ev.all ? '종일' : hm(ev.s) + '–' + hm(ev.e)}</time><span>${esc(ev.t)}</span><span class="tag">${esc(ev.cal)}</span></li>`).join('')
       : `<li><span class="empty">이날은 비어 있어요</span></li>`;
-    const pickHint = S.start === null ? '시작 칸을 누르고, 끝나는 칸을 눌러요' : S.awaitEnd ? '끝나는 칸을 눌러요. 30분이면 그대로 두세요' : '다시 누르면 새로 골라요';
+    const pickHint = S.start === null ? '초록색 + 칸에서 시작 시간을 골라 주세요' : S.awaitEnd ? '끝나는 칸을 눌러요. 30분이면 그대로 두세요' : '다시 누르면 새로 골라요';
     return `
       <div class="card slots">
         <div class="slots-head">
@@ -640,7 +643,7 @@
         </div>
         <div class="strip" id="strip" data-date="${S.date}" role="group" aria-label="30분 단위 시간 칸">${cells.join('')}<div class="slot-col end"><span class="slot-h" aria-hidden="true">${CFG.closeMin / 60}</span></div></div>
         <p class="slot-hint${S.slotNote ? ' warn' : ''}" aria-live="polite">${esc(S.slotNote || pickHint)}</p>
-        <div class="legend" aria-hidden="true"><span><i class="lg free"></i>가능</span><span><i class="lg busy"></i>예약됨</span><span><i class="lg sel"></i>선택</span></div>
+        <div class="legend" aria-hidden="true"><span><i class="lg free"></i>예약 가능</span><span><i class="lg busy"></i>선택 불가</span><span><i class="lg sel"></i>선택</span></div>
         <ul class="events">${list}</ul>
       </div>`;
   }
@@ -711,7 +714,7 @@
         ${errNote}
       </main>
       <div class="dock">
-        <p class="sum${c.blocking ? ' bad' : ''}" aria-live="polite">${S.sending ? '신청 중…' : c.ok ? `${mdw(S.date)} ${hm(S.start)}–${hm(S.end)} · ${esc(purposeText())}` : c.reason}</p>
+        <p class="sum${c.blocking ? ' bad' : ''}" aria-live="polite">${S.sending ? '신청 중…' : err ? esc(err.msg) : c.ok ? `${mdw(S.date)} ${hm(S.start)}–${hm(S.end)} · ${esc(purposeText())}` : c.reason}</p>
         <button type="button" class="btn" id="submit" ${c.ok && !S.sending ? '' : 'disabled'}>${S.sending ? '신청 중…' : '신청하기'}</button>
       </div>`;
   }
