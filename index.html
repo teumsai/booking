@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>틈새 단원 대관</title>
 <style>
   :root {
@@ -448,19 +450,27 @@
 
   const seoulToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
+  let initializing = true, pickedEarly = false, changedDuringInit = false;
   async function loadConfig() {
+    const today = seoulToday();
+    CFG = { today, maxDays: 31 };
+    S.month = monthOf(today);
+    if (!S.date || monthOf(S.date) !== S.month) S.date = today;
     S.loadError = null; render();
     try {
-      const guess = monthOf(seoulToday());
+      const guess = S.month;
       const pre = window.__INIT__; window.__INIT__ = null;     // 짧은 삽입 코드로 열면 첫 데이터가 함께 온다
       const data = pre && pre.from === gridStart(guess) ? pre : await call('GET', { action: 'init', from: gridStart(guess), days: 42 });
+      if (!data?.config?.today || !data?.schedule?.days) throw new Error();
+      if (changedDuringInit) { changedDuringInit = false; return loadConfig(); }
       CFG = data.config;
       Object.keys(data.schedule.days).forEach(d => { DAY[d] = data.schedule.days[d]; });
       MONTH_OK.add(guess);
-      S.date = CFG.today;
       S.month = monthOf(CFG.today);
+      if (dayOff(S.date) || monthOf(S.date) !== S.month) { S.date = CFG.today; pickedEarly = false; }
+      initializing = false;
       if (S.month !== guess) await loadMonth(S.month);
-      pickFirstOpenDay();
+      if (!pickedEarly) pickFirstOpenDay();
     } catch (e) { S.loadError = e; }
     render();
   }
@@ -558,6 +568,7 @@
     let reason = '';
     if (!loaded) reason = LOADING.has(S.month) ? '일정을 불러오는 중이에요' : '일정을 불러오지 못했어요';
     else if (S.guest) reason = '외부인 동반은 극장장에게 문의해 주세요';
+    else if (!has && dayStatus(S.date) === 'full') reason = '마감된 날짜예요. 다른 날짜를 골라 주세요';
     else if (!has) reason = '초록색 + 칸을 눌러 시간을 골라 주세요';
     else if (past) reason = '이미 지난 시간이에요';
     else if (clash.length) reason = '겹치는 일정이 있어요';
@@ -603,7 +614,15 @@
   }
 
   function draw() {
-    if (!CFG) { app.innerHTML = header(false) + (S.loadError ? errorBox(S.loadError, 'reload') : `<main class="body"><p class="loading">불러오는 중…</p></main>`); return; }
+    if (initializing && S.tab === 'apply') {
+      app.innerHTML = header(true) + (S.loadError ? errorBox(S.loadError, 'reload') :
+        `<main class="body"><p class="label">날짜</p>${renderCalendar()}
+          <p class="label">시간 <b>30분 단위</b></p>
+          <div class="card" role="status" style="padding:24px 12px;text-align:center;font-size:16px">
+            ${pickedEarly ? mdw(S.date) + ' 일정을 확인하고 있어요.' : '일정을 확인하는 동안 날짜를 먼저 골라 보세요.'}
+          </div></main>`);
+      return;
+    }
     if (S.view === 'done') { app.innerHTML = renderDone(); return; }
     app.innerHTML = header(true) + (S.tab === 'apply' ? renderForm() : S.tab === 'guide' ? renderGuide() : renderList());
   }
@@ -629,7 +648,7 @@
 
   function renderCalendar() {
     const m1 = S.month, g = gridStart(m1), mm = parse(m1).getUTCMonth();
-    const STAT = { free: '가능', some: '일부', full: '마감', off: '', unknown: '' };
+    const STAT = { free: '가능', some: '일부', full: '마감', off: '', unknown: '…' };
     const cells = [];
     for (let i = 0; i < 42; i++) {
       const d = addDays(g, i), dt = parse(d), dow = dt.getUTCDay();
@@ -638,7 +657,7 @@
       const st = dayStatus(d);
       const dis = st === 'off' || st === 'full' || other;
       cells.push(`<button type="button" class="cal-day st-${st}${other ? ' other' : ''}${d === CFG.today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}"
-        data-date="${d}" aria-pressed="${d === S.date}" ${dis ? 'disabled' : ''} aria-label="${esc(longDate(d))} ${STAT[st] || '선택 불가'}">
+        data-date="${d}" aria-pressed="${d === S.date}" ${dis ? 'disabled' : ''} aria-label="${esc(longDate(d))} ${st === 'unknown' ? '일정 확인 중' : STAT[st] || '선택 불가'}">
         <span class="n">${dt.getUTCDate()}</span><span class="s">${other ? '' : STAT[st]}</span></button>`);
     }
     const thisMonth = monthOf(CFG.today);
@@ -648,7 +667,7 @@
         <div class="cal-head">
           <button type="button" class="icon-btn" data-month="-1" aria-label="이전 달" ${m1 <= thisMonth ? 'disabled' : ''}>‹</button>
           <strong>${parse(m1).getUTCFullYear()}. ${pad(mm + 1)}</strong>
-          <button type="button" class="icon-btn" data-month="1" aria-label="다음 달" ${addMonths(m1, 1) > lastDay() ? 'disabled' : ''}>›</button>
+          <button type="button" class="icon-btn" data-month="1" aria-label="다음 달" ${initializing || addMonths(m1, 1) > lastDay() ? 'disabled' : ''}>›</button>
         </div>
         <div class="cal-dow" aria-hidden="true">${DOW.map((x, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${x}</span>`).join('')}</div>
         <div class="cal-grid">${cells.join('')}</div>
@@ -688,7 +707,7 @@
 
   function renderForm() {
     const c = check();
-    let status = '';
+    let status = !c.has && dayStatus(S.date) === 'full' ? '<p class="status bad" role="status">마감된 날짜예요. 다른 날짜를 골라 주세요.</p>' : '';
     if (c.has && c.past) status = `<p class="status bad" role="status"><span class="sym">!</span><span>이미 지난 시간이에요. 다른 시간을 골라 주세요.</span></p>`;
     else if (c.has && c.clash.length) status = `<p class="status bad" role="status"><span class="sym">!</span><span>${c.clash.map(ev => esc(evLabel(ev))).join(', ')} 일정과 겹쳐요. 다른 시간을 골라 주세요.</span></p>`;
     const warn = c.before.length && !S.guest ? `<div class="note warn"><strong>${hm(c.before[0].s)} ${esc(c.before[0].t)} 직전 시간이에요</strong>공식 일정 직전 ${CFG.warnBeforeMin}분은 담당자와 상의한 뒤 이용해 주세요. 신청은 할 수 있어요.</div>` : '';
@@ -891,8 +910,8 @@
     if (t.dataset.act === 'reloadMonth') { await loadMonth(S.month, true); return; }
     if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date }; S = Object.assign(fresh(), keep); render(); await loadMonth(S.month); return; }
     if (t.dataset.act === 'toList') { const n = S.lastBooking.name; S = Object.assign(fresh(), { month: S.month, date: S.date, tab: 'list', q: n }); render(); loadList(); return; }
-    if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'list') loadList(); else if (S.tab === 'apply') loadMonth(S.month); return; }
-    if (t.dataset.date) { if (t.dataset.date !== S.date) { S.date = t.dataset.date; S.exception = null; clearSel(); } formChanged(); render(); return; }
+    if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'list') loadList(); else if (!initializing && S.tab === 'apply') loadMonth(S.month); return; }
+    if (t.dataset.date) { if (initializing) pickedEarly = true; if (t.dataset.date !== S.date) { S.date = t.dataset.date; S.exception = null; clearSel(); } formChanged(); render(); return; }
     if (t.dataset.month) {
       S.month = addMonths(S.month, Number(t.dataset.month));
       render(); await loadMonth(S.month); return;
@@ -963,6 +982,7 @@
     try {
       await call('POST', { action: 'cancel', id: cancelItem.id, name: norm(sheetName.value) });
       cancelling = false; scrim.hidden = true; app.inert = false;
+      if (initializing) changedDuringInit = true;
       invalidate(cancelItem.date);
       await loadList();
     } catch (e) {
@@ -976,7 +996,7 @@
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
-    if (!CFG || Date.now() - hiddenAt < 5 * 60 * 1000) return;
+    if (initializing || !CFG || Date.now() - hiddenAt < 5 * 60 * 1000) return;
     await refreshConfig();
     MONTH_OK.clear();
     await loadMonth(S.month, true);
