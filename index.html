@@ -320,14 +320,14 @@
   #confirmed p { font-size:15px; line-height:1.6; word-break:keep-all; margin:0 0 22px; color:#454951; }
   body:has(#confirmed[open]) { overflow:hidden; }
   .guide { word-break:keep-all; line-height:1.55; }
-  .guide h2 { margin:18px 0 6px; font-size:20px; }
-  .guide p { margin:0 0 12px; font-size:15px; color:#454951; }
-  .guide .card { padding:18px; margin:18px 0; }
-  .guide h3 { font-size:17px; margin:0 0 12px; }
-  .guide ol { padding:0; margin:0 0 18px; list-style:none; counter-reset:step; }
-  .guide li { position:relative; padding-left:32px; margin:12px 0; font-size:15px; }
-  .guide li::before { counter-increment:step; content:counter(step); position:absolute; left:0; width:23px; text-align:center; border-radius:50%; background:var(--blue-soft); color:var(--blue); font-weight:600; }
-  .guide .fine { font-size:14px; color:#575c66; }
+  .guide section { padding:19px 2px; border-bottom:1px solid var(--hair); }
+  .guide h2 { margin:0 0 7px; font-size:21px; line-height:1.35; }
+  .guide p { margin:0; font-size:18px; color:#34363b; }
+  .guide p + p { margin-top:7px; }
+  .guide .btn { margin-top:16px; font-size:18px; }
+  .guide a { display:flex; justify-content:space-between; align-items:center; min-height:54px; font-size:18px; color:var(--blue); text-decoration:none; border-bottom:1px solid var(--hair); }
+  .guide a::after { content:"↗"; }
+  .segment button { font-size:16px; min-height:44px; }
   .sheet { max-height: 95dvh; overflow-y:auto; overscroll-behavior:contain; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
   .sheet #sheet-desc { margin:16px 0; padding:14px 10px; background:white; color:var(--ink); border-radius:14px; font-size:16px; overflow-wrap:anywhere; }
   #sheet-desc strong { display:block; font-size:17px; margin-bottom:4px; }
@@ -616,7 +616,7 @@
         ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
           <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
           <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
-          <button role="tab" type="button" data-tab="guide" aria-selected="${S.tab === 'guide'}">변경·취소 안내</button>
+          <button role="tab" type="button" data-tab="guide" aria-selected="${S.tab === 'guide'}">이용 안내</button>
         </div>` : ''}
       </header>`;
   }
@@ -744,8 +744,8 @@
         ${newbieBlock}
 
         <ul class="rules">
-          <li>이 페이지는 틈새 단원들을 위한 내부대관 시스템입니다. 외부인이 함께하면 극장장에게 문의해 주세요.</li>
-          <li>우선순위가 높은 일정이 생기면 확정된 대관도 취소될 수 있어요. 담당자가 따로 연락드려요.</li>
+          <li>외부인이 함께하면 극장장에게 문의해 주세요.</li>
+          <li>틈새 공식·공연 일정이 우선해요. 대관이 취소되면 운영진이 연락드려요.</li>
           ${CFG.rulesUrl ? `<li><a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
           ${CFG.extRulesUrl ? `<li><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
         </ul>
@@ -782,21 +782,22 @@
   function renderGuide() {
     return `
       <main class="body guide">
-        <h2>날짜나 시간을 바꾸려면</h2>
-        <p>‘신청’ 탭에서 원하는 시간이 비어 있는지 먼저 확인하세요. 기존 예약을 <strong>취소한 뒤 다시 신청</strong>해 주세요.</p>
-        <p class="fine">취소한 시간은 다른 단원도 바로 예약할 수 있어요.</p>
-        <section class="card">
-          <h3>예약 취소 방법</h3>
-          <ol>
-            <li>‘예약 내역’에서 이름을 검색해요.</li>
-            <li>본인 예약의 날짜와 시간을 확인하고 <strong>취소</strong>를 눌러요.</li>
-            <li>신청자 이름을 입력하고 <strong>예약 취소</strong>를 눌러요.</li>
-          </ol>
-          <button type="button" class="btn" data-tab="list">예약 내역에서 내 예약 찾기</button>
+        <section>
+          <h2>신청과 확정</h2>
+          <p>단원 대관은 별도 승인 없이 자동 확정돼요. 외부인이 함께하면 극장장에게 문의해 주세요.</p>
         </section>
-        <h3>취소됐는지 확인하려면</h3>
-        <p>예약 내역에서 <strong>취소된 예약도 보기</strong>를 켜면 ‘본인 취소’ 또는 ‘운영진 취소’로 표시돼요.</p>
-        <p class="fine">이용 시간이 끝난 예약은 취소할 수 없어요. 틈새 공식 일정으로 대관이 취소되면 운영진이 별도로 연락드려요.</p>
+        <section>
+          <h2>공식·공연 일정이 우선해요</h2>
+          <p>일정이 겹쳐 확정된 대관이 취소되면 운영진이 따로 연락드려요.</p>
+        </section>
+        <section>
+          <h2>예약 변경·취소</h2>
+          <p>예약 내역에서 본인 예약의 <strong>취소</strong>를 누르고, 이름을 입력한 뒤 <strong>예약 취소</strong>를 눌러 주세요.</p>
+          <p>변경하려면 취소 후 다시 신청해 주세요.</p>
+          <button type="button" class="btn" data-tab="list">예약 내역 바로가기</button>
+        </section>
+        ${CFG.rulesUrl ? `<a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙</a>` : ''}
+        ${CFG.extRulesUrl ? `<a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙</a>` : ''}
       </main>`;
   }
 
