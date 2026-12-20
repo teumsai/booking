@@ -783,19 +783,20 @@
     return `
       <main class="body guide">
         <section>
-          <h2>신청과 확정</h2>
+          <h2><span aria-hidden="true">✅</span> 신청과 확정</h2>
           <p>단원 대관은 별도 승인 없이 자동 확정돼요. 외부인이 함께하면 극장장에게 문의해 주세요.</p>
         </section>
         <section>
-          <h2>공식·공연 일정이 우선해요</h2>
+          <h2><span aria-hidden="true">📅</span> 공식·공연 일정이 우선해요</h2>
           <p>일정이 겹쳐 확정된 대관이 취소되면 운영진이 따로 연락드려요.</p>
         </section>
         <section>
-          <h2>예약 변경·취소</h2>
+          <h2><span aria-hidden="true">🔄</span> 예약 변경·취소</h2>
           <p>예약 내역에서 본인 예약의 <strong>취소</strong>를 누르고, 이름을 입력한 뒤 <strong>예약 취소</strong>를 눌러 주세요.</p>
           <p>변경하려면 취소 후 다시 신청해 주세요.</p>
           <button type="button" class="btn" data-tab="list">예약 내역 바로가기</button>
         </section>
+        ${CFG.rulesUrl || CFG.extRulesUrl ? `<h2 style="margin-top:19px"><span aria-hidden="true">📖</span> 대관 규칙</h2>` : ''}
         ${CFG.rulesUrl ? `<a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙</a>` : ''}
         ${CFG.extRulesUrl ? `<a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙</a>` : ''}
       </main>`;
