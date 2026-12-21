@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<title>[단원 전용] 틈새 대관시스템</title>
+<title>[정단원 전용] 틈새 대관시스템</title>
 <meta name="description" content="빈 시간을 확인하고 대관을 신청하세요. 예약 조회와 취소도 여기서 할 수 있어요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="직장인극단 틈새">
-<meta property="og:title" content="[단원 전용] 틈새 대관">
+<meta property="og:title" content="[정단원 전용] 틈새 대관">
 <meta property="og:description" content="빈 시간을 확인하고 대관을 신청하세요. 예약 조회와 취소도 여기서 할 수 있어요.">
 <meta property="og:url" content="https://teumsai.github.io/booking/">
 <meta property="og:image" content="https://teumsai.github.io/booking/booking-share-v3.png">
@@ -362,9 +362,13 @@
   .preview .slots-head span { font-size:14px; color:var(--muted); }
   .brand .member-badge { display:inline-flex; align-items:center; padding:4px 9px; border-radius:99px; background:#e5e5ea; color:#52525b; font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; }
   @media (max-width: 360px) { .brand { gap:8px; } }
+  .home-back{display:none;position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);align-items:center;gap:4px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--blue);font:600 15px/1 var(--font);text-decoration:none}
+  .home-back svg{width:18px;height:18px}
+  @media (display-mode: standalone){.home-back{display:inline-flex}body{padding-top:calc(env(safe-area-inset-top) + 52px)}}
 </style>
 </head>
 <body>
+<a class="home-back" href="home.html" aria-label="틈새 바로가기로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>바로가기</a>
 <div class="app" id="app"></div>
 <template id="logo-tpl"><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg></template>
 
@@ -410,7 +414,7 @@
     tab: 'apply', view: 'form',
     month: null, date: null, start: null, end: null, awaitEnd: false, slotNote: '',
     gi: '', name: '', purpose: '', purposeEtc: '', people: 1,
-    guest: false, newbie: false, newbiePurpose: null, exception: null,
+    who: null, guest: false, newbie: false, newbiePurpose: null, exception: null,
     q: '', showCancelled: false,
     sending: false, requestId: null, submitError: null, lastBooking: null,
     loadError: null, listLoading: false, listError: null
@@ -625,7 +629,8 @@
     const past = has && S.date === CFG.today && S.start < CFG.nowMin;
     let reason = '';
     if (!loaded) reason = LOADING.has(S.month) ? '일정을 불러오는 중이에요' : '일정을 불러오지 못했어요';
-    else if (S.guest) reason = '외부인 동반은 극장장에게 문의해 주세요';
+    else if (!S.who) reason = '이용자를 먼저 골라 주세요';
+    else if (S.guest) reason = '준단원·외부인이 함께하면 극장장에게 문의해 주세요';
     else if (!has && dayStatus(S.date) === 'full') reason = '마감된 날짜예요. 다른 날짜를 골라 주세요';
     else if (!has) reason = '초록색 + 칸을 눌러 시간을 골라 주세요';
     else if (past) reason = '이미 지난 시간이에요';
@@ -689,7 +694,7 @@
     return `
       <header class="top">
         <div class="brand">${LOGO}
-          <h1 class="title">틈새 대관시스템</h1><span class="member-badge">단원 전용</span></div>
+          <h1 class="title">틈새 대관시스템</h1><span class="member-badge">정단원 전용</span></div>
         ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
           <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
           <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
@@ -777,7 +782,7 @@
       </div>` : '';
     const chips = CFG.purposes.concat('직접 입력').map(p => `<button type="button" class="chip" data-purpose="${esc(p)}" aria-pressed="${S.purpose === p}">${esc(p)}</button>`).join('');
     const etc = S.purpose === '직접 입력' ? `<div class="row purpose-etc"><input type="text" id="purposeEtc" maxlength="30" aria-label="용도 직접 입력" placeholder="예: 소품 정리" style="text-align:left" value="${esc(S.purposeEtc)}"></div>` : '';
-    const guestNote = S.guest ? `<div class="note stop"><strong>극장장에게 별도 문의해 주세요</strong>외부인이 함께 이용하면 틈새인 대관(유료)이에요. 이 신청서로는 접수되지 않아요.</div>` : '';
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>준단원이나 외부인이 함께 이용하면 외부 대관이에요. 극장장에게 별도로 문의해 주세요.${CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
     const newbieBlock = S.newbie && !S.guest ? `
       <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적" style="margin-top:10px">
         ${CFG.newbiePurposes.map((a, i) => `<label class="choice"><input type="radio" name="newbie" value="${i}" ${S.newbiePurpose === i ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
@@ -788,7 +793,15 @@
 
     return `
       <main class="body${S.sending ? ' locked' : ''}" ${S.sending ? 'aria-busy="true"' : ''}>
-        <p class="label">날짜</p>
+        <p class="label">이용자</p>
+        <div class="card" role="radiogroup" aria-label="이용자">
+          <label class="choice"><input type="radio" name="who" value="member" ${S.who === 'member' ? 'checked' : ''}><span>정단원만 이용해요</span></label>
+          <label class="choice"><input type="radio" name="who" value="guest" ${S.who === 'guest' ? 'checked' : ''}><span>준단원·외부인이 포함돼 있어요<small>외부 대관이라 극장장에게 별도 문의</small></span></label>
+          <label class="choice"><input type="radio" name="who" value="newbie" ${S.who === 'newbie' ? 'checked' : ''}><span>신입단원끼리 이용해요<small>신입워크샵·정단원 승격식 연습만 가능</small></span></label>
+        </div>
+        ${guestNote}
+        ${newbieBlock}
+        ${S.guest ? '' : `<p class="label">날짜</p>
         ${renderCalendar()}
 
         <p class="label">시간 <b>30분 단위</b></p>
@@ -812,16 +825,9 @@
           </div>
         </div>
 
-        <p class="label">이용자</p>
-        <div class="card">
-          <label class="row"><span class="k">외부인도 함께 이용해요</span><input type="checkbox" class="switch" id="guest" ${S.guest ? 'checked' : ''}></label>
-          <label class="row"><span class="k">신입단원끼리만 이용해요</span><input type="checkbox" class="switch" id="newbie" ${S.newbie ? 'checked' : ''}></label>
-        </div>
-        ${guestNote}
-        ${newbieBlock}
-
+        `}
         <ul class="rules">
-          <li>외부인이 함께하면 극장장에게 문의해 주세요.</li>
+          <li>준단원·외부인이 함께하면 외부 대관이에요. 극장장에게 문의해 주세요.</li>
           <li>틈새 공식·공연 일정이 우선해요. 대관이 취소되면 운영진이 연락드려요.</li>
           ${CFG.rulesUrl ? `<li><a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
           ${CFG.extRulesUrl ? `<li><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
@@ -861,7 +867,7 @@
       <main class="body guide">
         <section>
           <h2><span aria-hidden="true">✅</span> 신청과 확정</h2>
-          <p>단원 대관은 별도 승인 없이 자동 확정돼요. 외부인이 함께하면 극장장에게 문의해 주세요.</p>
+          <p>정단원 대관은 별도 승인 없이 자동 확정돼요. 준단원·외부인이 함께하면 극장장에게 문의해 주세요.</p>
         </section>
         <section>
           <h2><span aria-hidden="true">📅</span> 공식·공연 일정이 우선해요</h2>
@@ -991,8 +997,7 @@
 
   app.addEventListener('change', e => {
     const id = e.target.id;
-    if (id === 'guest') { S.guest = e.target.checked; formChanged(); render(); }
-    if (id === 'newbie') { S.newbie = e.target.checked; if (!S.newbie) S.newbiePurpose = null; formChanged(); render(); }
+    if (e.target.name === 'who') { S.who = e.target.value; S.guest = S.who === 'guest'; S.newbie = S.who === 'newbie'; if (!S.newbie) S.newbiePurpose = null; formChanged(); render(); }
     if (id === 'showCancelled') { S.showCancelled = e.target.checked; render(); }
     if (e.target.name === 'exc') { S.exception = Number(e.target.value); formChanged(); render(); }
     if (e.target.name === 'newbie') { S.newbiePurpose = Number(e.target.value); formChanged(); render(); }
