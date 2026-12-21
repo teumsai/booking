@@ -362,9 +362,12 @@
   .preview .slots-head span { font-size:14px; color:var(--muted); }
   .brand .member-badge { display:inline-flex; align-items:center; padding:4px 9px; border-radius:99px; background:#e5e5ea; color:#52525b; font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; }
   @media (max-width: 360px) { .brand { gap:8px; } }
-  .home-back{display:none;position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);align-items:center;gap:4px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--blue);font:600 15px/1 var(--font);text-decoration:none}
+  .home-back{display:none;position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);align-items:center;gap:4px;padding:8px 14px 8px 10px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--blue);font:600 15px/1 var(--font);text-decoration:none}
   .home-back svg{width:18px;height:18px}
   @media (display-mode: standalone){.home-back{display:inline-flex}body{padding-top:calc(env(safe-area-inset-top) + 52px)}}
+  .who-sum .v { color: var(--ink); font-weight: 600; }
+  .who-edit { border: 0; background: var(--fill); color: var(--blue); font: 600 15px/1 var(--font); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  .who-q { color: var(--ink); font-size: 17px; font-weight: 700; margin-top: 24px; }
 </style>
 </head>
 <body>
@@ -414,7 +417,7 @@
     tab: 'apply', view: 'form',
     month: null, date: null, start: null, end: null, awaitEnd: false, slotNote: '',
     gi: '', name: '', purpose: '', purposeEtc: '', people: 1,
-    who: null, guest: false, newbie: false, newbiePurpose: null, exception: null,
+    who: null, whoEdit: false, guest: false, newbie: false, newbiePurpose: null, exception: null,
     q: '', showCancelled: false,
     sending: false, requestId: null, submitError: null, lastBooking: null,
     loadError: null, listLoading: false, listError: null
@@ -631,11 +634,12 @@
     if (!loaded) reason = LOADING.has(S.month) ? '일정을 불러오는 중이에요' : '일정을 불러오지 못했어요';
     else if (!S.who) reason = '이용자를 먼저 골라 주세요';
     else if (S.guest) reason = '준단원·외부인이 함께하면 극장장에게 문의해 주세요';
+    else if (S.newbie && S.newbiePurpose === null) reason = '신입단원끼리 이용하는 목적을 골라 주세요';
+    else if (S.whoEdit) reason = '누구와 이용하는지 골라 주세요';
     else if (!has && dayStatus(S.date) === 'full') reason = '마감된 날짜예요. 다른 날짜를 골라 주세요';
     else if (!has) reason = '초록색 + 칸을 눌러 시간을 골라 주세요';
     else if (past) reason = '이미 지난 시간이에요';
     else if (clash.length) reason = '겹치는 일정이 있어요';
-    else if (S.newbie && S.newbiePurpose === null) reason = '신입단원 단독 이용 목적을 골라 주세요';
     else if (restricted && S.exception === null) reason = '공연 기간 예외 항목을 골라 주세요';
     else if (!/^\d{1,3}$/.test(S.gi.trim()) || !S.name.trim()) reason = '기수와 이름을 적어 주세요';
     else if (!NAME_RE.test(S.name.normalize('NFC').trim())) reason = '이름은 한글이나 영문으로 적어 주세요';
@@ -679,11 +683,11 @@
   function draw() {
     if (initializing && S.tab === 'apply') {
       app.innerHTML = header(true) + (S.loadError ? errorBox(S.loadError, 'reload') :
-        `<main class="body"><p class="label">날짜</p>${renderCalendar()}
+        `<main class="body">${whoSection()}${!whoDone() ? '' : `<p class="label" id="date-label">날짜</p>${renderCalendar()}
           <p class="label">시간 <b>30분 단위</b></p>
           ${previewHTML() || `<div class="card" role="status" style="padding:24px 12px;text-align:center;font-size:16px">
             ${pickedEarly ? mdw(S.date) + ' 일정을 확인하고 있어요.' : '일정을 확인하는 동안 날짜를 먼저 골라 보세요.'}
-          </div>`}</main>`);
+          </div>`}`}</main>`);
       return;
     }
     if (S.view === 'done') { app.innerHTML = renderDone(); return; }
@@ -768,6 +772,39 @@
       </div>`;
   }
 
+  // ---------- 이용자 (가장 먼저 묻는다. 서버 데이터 없이도 바로 그린다)
+  const NEWBIE_FALLBACK = ['신입워크샵 공연 연습', '정단원 승격식 연습'];
+  const WHO = { member: '정단원만', guest: '준단원·외부인 포함', newbie: '신입단원끼리' };
+  const newbiePurposes = () => (CFG && CFG.newbiePurposes) || NEWBIE_FALLBACK;
+  const whoDone = () => !!S.who && !S.guest && (!S.newbie || S.newbiePurpose !== null) && !S.whoEdit;
+  function whoSection() {
+    if (whoDone()) {
+      const v = WHO[S.who] + (S.newbie ? ' · ' + newbiePurposes()[S.newbiePurpose] : '');
+      return `<p class="label">이용자</p>
+        <div class="card"><div class="row who-sum"><span class="v">${esc(v)}</span><button type="button" class="who-edit" data-act="whoEdit">변경</button></div></div>`;
+    }
+    const opt = (val, title, sub) => `<label class="choice"><input type="radio" name="who" value="${val}" ${S.who === val ? 'checked' : ''}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>준단원이나 외부인이 함께 이용하면 외부 대관이에요. 극장장에게 별도로 문의해 주세요.${CFG && CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
+    const newbieBlock = S.newbie ? `
+      <p class="label">신입단원끼리 이용하는 목적</p>
+      <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적">
+        ${newbiePurposes().map((a, i) => `<label class="choice"><input type="radio" name="newbie" value="${i}" ${S.newbiePurpose === i ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
+      </div>
+      <p class="help">신입단원끼리는 이 두 목적일 때만 대관할 수 있어요. 극장 비밀번호는 신청자에게만 공유돼요.</p>` : '';
+    return `<p class="label who-q">누구와 이용하나요?</p>
+      <div class="card" role="radiogroup" aria-label="누구와 이용하나요?">
+        ${opt('member', '정단원만 이용해요')}
+        ${opt('guest', '준단원·외부인이 포함돼 있어요', '외부 대관이라 극장장에게 별도 문의')}
+        ${opt('newbie', '신입단원끼리 이용해요', '신입워크샵·정단원 승격식 연습만 가능')}
+      </div>
+      ${guestNote}${newbieBlock}`;
+  }
+  /** 이용자 답이 끝나 아래가 펼쳐지면 날짜로 부드럽게 내려간다 */
+  function afterWho(wasDone) {
+    render();
+    if (!wasDone && whoDone()) requestAnimationFrame(() => document.getElementById('date-label')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
   function renderForm() {
     const c = check();
     let status = !c.has && dayStatus(S.date) === 'full' ? '<p class="status bad" role="status">마감된 날짜예요. 다른 날짜를 골라 주세요.</p>' : '';
@@ -782,26 +819,13 @@
       </div>` : '';
     const chips = CFG.purposes.concat('직접 입력').map(p => `<button type="button" class="chip" data-purpose="${esc(p)}" aria-pressed="${S.purpose === p}">${esc(p)}</button>`).join('');
     const etc = S.purpose === '직접 입력' ? `<div class="row purpose-etc"><input type="text" id="purposeEtc" maxlength="30" aria-label="용도 직접 입력" placeholder="예: 소품 정리" style="text-align:left" value="${esc(S.purposeEtc)}"></div>` : '';
-    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>준단원이나 외부인이 함께 이용하면 외부 대관이에요. 극장장에게 별도로 문의해 주세요.${CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
-    const newbieBlock = S.newbie && !S.guest ? `
-      <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적" style="margin-top:10px">
-        ${CFG.newbiePurposes.map((a, i) => `<label class="choice"><input type="radio" name="newbie" value="${i}" ${S.newbiePurpose === i ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
-      </div>
-      <p class="help">신입단원끼리는 이 두 목적일 때만 대관할 수 있어요. 극장 비밀번호는 신청자에게만 공유돼요.</p>` : '';
     const err = S.submitError;
     const errNote = err ? `<div class="note stop" role="alert"><strong>${esc(err.msg)}</strong>${err.extra && err.extra.clash ? esc(err.extra.clash.join(', ')) : ''}${err.code === 'NETWORK' ? '신청이 들어갔는지 확실하지 않아요. 다시 누르면 중복 없이 처리돼요. 예약 내역에서도 확인할 수 있어요.' : ''}</div>` : '';
 
     return `
       <main class="body${S.sending ? ' locked' : ''}" ${S.sending ? 'aria-busy="true"' : ''}>
-        <p class="label">이용자</p>
-        <div class="card" role="radiogroup" aria-label="이용자">
-          <label class="choice"><input type="radio" name="who" value="member" ${S.who === 'member' ? 'checked' : ''}><span>정단원만 이용해요</span></label>
-          <label class="choice"><input type="radio" name="who" value="guest" ${S.who === 'guest' ? 'checked' : ''}><span>준단원·외부인이 포함돼 있어요<small>외부 대관이라 극장장에게 별도 문의</small></span></label>
-          <label class="choice"><input type="radio" name="who" value="newbie" ${S.who === 'newbie' ? 'checked' : ''}><span>신입단원끼리 이용해요<small>신입워크샵·정단원 승격식 연습만 가능</small></span></label>
-        </div>
-        ${guestNote}
-        ${newbieBlock}
-        ${S.guest ? '' : `<p class="label">날짜</p>
+        ${whoSection()}
+        ${!whoDone() ? '' : `<p class="label" id="date-label">날짜</p>
         ${renderCalendar()}
 
         <p class="label">시간 <b>30분 단위</b></p>
@@ -971,8 +995,9 @@
     if (!t || t.disabled) return;
     if (t.dataset.act === 'reload') return loadConfig();
     if (t.dataset.act === 'reloadList') return loadList();
+    if (t.dataset.act === 'whoEdit') { S.whoEdit = true; render(); return; }
     if (t.dataset.act === 'reloadMonth') { await loadMonth(S.month, true); return; }
-    if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date }; S = Object.assign(fresh(), keep); render(); await loadMonth(S.month); return; }
+    if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date, who: S.who, guest: S.guest, newbie: S.newbie, newbiePurpose: S.newbiePurpose }; S = Object.assign(fresh(), keep); render(); await loadMonth(S.month); return; }
     if (t.dataset.act === 'toList') { const n = S.lastBooking.name; S = Object.assign(fresh(), { month: S.month, date: S.date, tab: 'list', q: n }); render(); loadList(); return; }
     if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'list') loadList(); else if (!initializing && S.tab === 'apply') loadMonth(S.month); return; }
     if (t.dataset.date) { if (initializing) pickedEarly = true; if (t.dataset.date !== S.date) { S.date = t.dataset.date; S.exception = null; clearSel(); } formChanged(); render(); return; }
@@ -997,10 +1022,10 @@
 
   app.addEventListener('change', e => {
     const id = e.target.id;
-    if (e.target.name === 'who') { S.who = e.target.value; S.guest = S.who === 'guest'; S.newbie = S.who === 'newbie'; if (!S.newbie) S.newbiePurpose = null; formChanged(); render(); }
+    if (e.target.name === 'who') { const was = whoDone(); S.who = e.target.value; S.guest = S.who === 'guest'; S.newbie = S.who === 'newbie'; if (!S.newbie) S.newbiePurpose = null; S.whoEdit = false; formChanged(); afterWho(was); }
     if (id === 'showCancelled') { S.showCancelled = e.target.checked; render(); }
     if (e.target.name === 'exc') { S.exception = Number(e.target.value); formChanged(); render(); }
-    if (e.target.name === 'newbie') { S.newbiePurpose = Number(e.target.value); formChanged(); render(); }
+    if (e.target.name === 'newbie') { const was = whoDone(); S.newbiePurpose = Number(e.target.value); S.whoEdit = false; formChanged(); afterWho(was); }
   });
 
   function refreshDock() {
