@@ -362,7 +362,7 @@
   .preview .slots-head span { font-size:14px; color:var(--muted); }
   .brand .member-badge { display:inline-flex; align-items:center; padding:4px 9px; border-radius:99px; background:#e5e5ea; color:#52525b; font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; }
   @media (max-width: 360px) { .brand { gap:8px; } }
-  .home-back{display:none;position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);align-items:center;gap:4px;padding:8px 14px 8px 10px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--blue);font:600 15px/1 var(--font);text-decoration:none}
+  .home-back{display:none;position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);align-items:center;gap:4px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.18);color:#fff;font:700 16px/1 var(--font);text-decoration:none}
   .home-back svg{width:18px;height:18px}
   @media (display-mode: standalone){.home-back{display:inline-flex}body{padding-top:calc(env(safe-area-inset-top) + 52px)}}
   .who-sum .v { color: var(--ink); font-weight: 600; }
@@ -371,7 +371,7 @@
 </style>
 </head>
 <body>
-<a class="home-back" href="home.html" aria-label="틈새 바로가기로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>바로가기</a>
+<a class="home-back" href="home.html" aria-label="틈새 바로가기로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a>
 <div class="app" id="app"></div>
 <template id="logo-tpl"><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg></template>
 
@@ -687,7 +687,7 @@
           <p class="label">시간 <b>30분 단위</b></p>
           ${previewHTML() || `<div class="card" role="status" style="padding:24px 12px;text-align:center;font-size:16px">
             ${pickedEarly ? mdw(S.date) + ' 일정을 확인하고 있어요.' : '일정을 확인하는 동안 날짜를 먼저 골라 보세요.'}
-          </div>`}`}</main>`);
+          </div>`}`}${rulesHTML()}</main>`);
       return;
     }
     if (S.view === 'done') { app.innerHTML = renderDone(); return; }
@@ -805,6 +805,17 @@
     if (!wasDone && whoDone()) requestAnimationFrame(() => document.getElementById('date-label')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
+  const RULES_FALLBACK = { rulesUrl: 'https://cafe.naver.com/playteumsai/542', extRulesUrl: 'https://cafe.naver.com/playteumsai/549' };
+  function rulesHTML() {
+    const r = (CFG && CFG.rulesUrl !== undefined) ? CFG : RULES_FALLBACK;
+    return `<ul class="rules">
+          <li>준단원·외부인이 함께하면 외부 대관이에요. 극장장에게 문의해 주세요.</li>
+          <li>틈새 공식·공연 일정이 우선해요. 대관이 취소되면 운영진이 연락드려요.</li>
+          ${r.rulesUrl ? `<li><a href="${esc(r.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
+          ${r.extRulesUrl ? `<li><a href="${esc(r.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
+        </ul>`;
+  }
+
   function renderForm() {
     const c = check();
     let status = !c.has && dayStatus(S.date) === 'full' ? '<p class="status bad" role="status">마감된 날짜예요. 다른 날짜를 골라 주세요.</p>' : '';
@@ -850,12 +861,7 @@
         </div>
 
         `}
-        <ul class="rules">
-          <li>준단원·외부인이 함께하면 외부 대관이에요. 극장장에게 문의해 주세요.</li>
-          <li>틈새 공식·공연 일정이 우선해요. 대관이 취소되면 운영진이 연락드려요.</li>
-          ${CFG.rulesUrl ? `<li><a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
-          ${CFG.extRulesUrl ? `<li><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
-        </ul>
+        ${rulesHTML()}
         ${errNote}
       </main>
       <div class="dock">
