@@ -54,11 +54,13 @@ details{margin:20px 4px 0}summary{cursor:pointer;color:var(--blue);font-size:1re
 .today{display:flex;align-items:center;gap:8px;margin:-12px 6px 20px;font-size:.9375rem;color:var(--secondary);min-height:1.4em}
 .today .dot{width:7px;height:7px;border-radius:50%;background:var(--arrow);flex:none}
 .today.on .dot{background:#8657cf}.today b{display:inline;font-size:inherit;color:var(--ink);font-weight:600}
+.today+.bday{margin-top:-14px}.bday{align-items:flex-start;gap:6px}.bday .cake{width:14px;margin:.1em -3px 0 -3px;flex:none;font-size:.8125rem;line-height:1.2;text-align:center}
 #contact-group{margin-top:14px}#contact-group a{border-radius:22px}
 </style></head>
 <body><main>
 <header><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg><h1>극단틈새<span class="sep" aria-hidden="true">|</span>바로가기</h1></header>
 <p id="today" class="today" aria-live="polite"><span class="dot"></span><span id="today-text">오늘 극장 일정 확인 중…</span></p>
+<p id="bday" class="today bday" hidden><span class="cake" aria-hidden="true">🎂</span><span id="bday-text"></span></p>
 <nav aria-label="단원 바로가기">
 <div class="primary">
 <a href="https://cafe.naver.com/playteumsai"><i aria-hidden="true" style="--accent:#00b653;--soft:rgba(0,182,83,0.14)"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M3 10h17v6a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8Z"/><path d="M19 11h2.5a4 4 0 0 1 0 8H19"/><path fill="currentColor" stroke="none" d="M10 8C9 3 14 2 18 2c0 5-4 7-8 6Z"/></svg></i><span><b>네이버 카페</b></span></a>
@@ -97,6 +99,17 @@ function showHome(d){
   const c=d.contact,g=document.getElementById('contact-group');
   if(c&&c.phone){const a=document.getElementById('contact');a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');document.getElementById('contact-sub').textContent=(c.name&&c.name!=='극장장'?c.name+' · ':'')+c.phone+' · 외부 대관 · 기타 문의';g.hidden=false;}
   else g.hidden=true;
+  showBirthdays(d);
+}
+function showBirthdays(d){
+  const box=document.getElementById('bday'),txt=document.getElementById('bday-text');
+  const all=(d.birthdays||[]).filter(x=>x&&x.n&&x.d>=d.today);
+  const now=all.filter(x=>x.d===d.today),list=now.length?now:all;
+  if(!list.length){box.hidden=true;return;}
+  const md=ymd=>{const [y,m,dd]=ymd.split('-').map(Number);return `${m}/${dd}(${'일월화수목금토'[new Date(Date.UTC(y,m-1,dd)).getUTCDay()]})`;};
+  const max=now.length?3:2,shown=list.slice(0,max).map(x=>(now.length?'':md(x.d)+' ')+`<b>${esc(x.n)}</b>`).join(', ');
+  txt.innerHTML=(now.length?'오늘 생일 · ':'다가오는 생일 · ')+shown+(list.length>max?` 외 ${list.length-max}명`:'')+(now.length?' 축하해요!':'');
+  box.hidden=false;
 }
 try{const c=JSON.parse(localStorage.getItem('teumsai-home')||'null');const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());if(c&&c.today===today)showHome(c);}catch(e){}
 fetch(API).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;showHome(j.data);try{localStorage.setItem('teumsai-home',JSON.stringify(j.data))}catch(e){}})
