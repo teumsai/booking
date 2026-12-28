@@ -398,6 +398,20 @@
 (() => {
   'use strict';
   const API_URL = 'https://script.google.com/macros/s/AKfycbwfq0bkDxbKpfM4j1_sU09m58PmIpaKScA9Ejrj7EDOkYU1R6uE__7x1UDQyDDc6m9R/exec';
+  // 극장장 문의: 번호 대신 이름만 보여 주고 틈새 소통방으로 안내한다. 이름은 [설정] "극장장 이름"(home API).
+  const TALK_URL = 'https://open.kakao.com/o/g0t3Frai';
+  let MGR_NAME = '';
+  const mgr = () => `극장장<span data-mgr-name>${MGR_NAME ? '(' + esc(MGR_NAME) + ')' : ''}</span>`;
+  const mgrAsk = (what) => `${mgr()}에게 <a href="${TALK_URL}" target="_blank" rel="noopener">틈새 소통방</a>으로 ${what || '문의해'} 주세요`;
+  function loadMgrName() {
+    if (!API_URL || API_URL.indexOf('__') === 0) return;
+    fetch(API_URL + '?action=home', { credentials: 'omit' }).then(r => r.json()).then(j => {
+      const n = j && j.ok && j.data && j.data.contact && j.data.contact.name;
+      if (!n || n === '극장장') return;
+      MGR_NAME = n;
+      document.querySelectorAll('[data-mgr-name]').forEach(el => { el.textContent = '(' + n + ')'; });
+    }).catch(() => {});
+  }
   const TIMEOUT = 25000;
   const NAME_RE = /^[가-힣a-zA-Z][가-힣a-zA-Z .]{0,19}$/;
   const SLOT = 30;
@@ -629,7 +643,7 @@
     let reason = '';
     if (!loaded) reason = LOADING.has(S.month) ? '일정을 불러오는 중이에요' : '일정을 불러오지 못했어요';
     else if (!S.who) reason = '이용자를 먼저 골라 주세요';
-    else if (S.guest) reason = '준단원·외부인이 함께하면 극장장에게 문의해 주세요';
+    else if (S.guest) reason = '준단원·외부인이 함께하면 극장장에게 틈새 소통방으로 문의해 주세요';
     else if (S.newbie && S.newbiePurpose === null) reason = '신입단원끼리 이용하는 목적을 골라 주세요';
     else if (S.whoEdit) reason = '누구와 이용하는지 골라 주세요';
     else if (!has && dayStatus(S.date) === 'full') reason = '마감된 날짜예요. 다른 날짜를 골라 주세요';
@@ -780,7 +794,7 @@
         <div class="card"><div class="row who-sum"><span class="v">${esc(v)}</span><button type="button" class="who-edit" data-act="whoEdit">변경</button></div></div>`;
     }
     const opt = (val, title, sub) => `<label class="choice"><input type="radio" name="who" value="${val}" ${S.who === val ? 'checked' : ''}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 극장장에게 외부 대관을 문의해 주세요.${CFG && CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 ${mgrAsk('외부 대관을 문의해')}.${CFG && CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
     const newbieBlock = S.newbie ? `
       <p class="label">신입단원끼리 이용하는 목적</p>
       <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적">
@@ -805,7 +819,7 @@
   function rulesHTML() {
     const r = (CFG && CFG.rulesUrl !== undefined) ? CFG : RULES_FALLBACK;
     return `<ul class="rules">
-          <li>준단원·외부인이 함께하면 외부 대관이에요. 극장장에게 문의해 주세요.</li>
+          <li>준단원·외부인이 함께하면 외부 대관이에요. ${mgrAsk()}.</li>
           <li>틈새 공식·공연 일정이 우선해요. 대관이 취소되면 운영진이 연락드려요.</li>
           ${r.rulesUrl ? `<li><a href="${esc(r.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
           ${r.extRulesUrl ? `<li><a href="${esc(r.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
@@ -893,7 +907,7 @@
       <main class="body guide">
         <section>
           <h2><span aria-hidden="true">✅</span> 신청과 확정</h2>
-          <p>정단원 대관은 별도 승인 없이 자동 확정돼요. 준단원·외부인이 함께하면 극장장에게 문의해 주세요.</p>
+          <p>정단원 대관은 별도 승인 없이 자동 확정돼요. 준단원·외부인이 함께하면 ${mgrAsk()}.</p>
         </section>
         <section>
           <h2><span aria-hidden="true">📅</span> 공식·공연 일정이 우선해요</h2>
@@ -1093,7 +1107,7 @@
     if (S.tab === 'list') loadList();
   });
 
-  loadConfig();
+  loadConfig().finally(loadMgrName);   // 첫 화면 데이터가 먼저 오도록 극장장 이름은 뒤에 받는다
 })();
 </script>
 </body>

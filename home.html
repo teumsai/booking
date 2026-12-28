@@ -72,8 +72,8 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 .calc .row{display:flex;align-items:center;gap:8px}.calc .row input{flex:1}.calc .row span{flex:none;color:var(--secondary)}
 .res{text-align:center;margin-top:16px;min-height:96px}.res-label{font-size:.9375rem;color:var(--secondary)}
 .res-num{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}.res-sub{font-size:.875rem;color:var(--secondary);margin-top:4px}
+.ms{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:8px}.ms li{display:flex;justify-content:space-between;gap:10px;font-size:.9375rem;color:var(--secondary)}.ms li b{display:inline;font-size:inherit;color:var(--ink);white-space:nowrap}.ms li.soon b{color:#8657cf}
 .tip{margin-top:12px}.tip summary{justify-content:flex-start;font-size:.9375rem;min-height:40px}.tip p{margin:6px 2px;font-size:.9375rem;color:var(--secondary);text-align:left}.tip b{display:inline;font-size:inherit;color:var(--ink)}
-#contact-group{margin-top:14px}#contact-group a{border-radius:22px}
 </style></head>
 <body><main>
 <header><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg><h1>극단틈새<span class="sep" aria-hidden="true">|</span>바로가기</h1><button type="button" class="mybtn" id="mybtn" aria-label="틈새 D-day 계산기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></button></header>
@@ -90,7 +90,7 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 <a href="https://open.kakao.com/o/gMW6HXZf"><i aria-hidden="true" class="kk"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M14 5C8.5 5 4 8.5 4 12.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.8c-.1.4.3.7.6.5l4.5-3c.4 0 .8.1 1.2.1 5.5 0 10-3.5 10-7.9S19.5 5 14 5Z"/></svg></i><span><b>틈새 공지방</b><small><em>정단원 전용</em> · 공식 공지</small></span></a>
 <a href="https://open.kakao.com/o/g0t3Frai"><i aria-hidden="true" class="kk"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M14 5C8.5 5 4 8.5 4 12.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.8c-.1.4.3.7.6.5l4.5-3c.4 0 .8.1 1.2.1 5.5 0 10-3.5 10-7.9S19.5 5 14 5Z"/></svg></i><span><b>틈새 소통방</b><small><em>정단원 전용</em> · 단원 간 자유 대화</small></span></a>
 </div>
-<div class="group" id="contact-group" hidden><a id="contact" href="#"><i aria-hidden="true" style="--accent:#34a853;--soft:rgba(52,168,83,.14)"><svg viewBox="0 0 28 28"><path d="M9.6 4.5 7 4.8c-1.3.2-2.3 1.4-2.1 2.7.9 7.7 7 13.8 14.7 14.7 1.3.1 2.5-.8 2.7-2.1l.3-2.6c.1-.9-.4-1.7-1.3-2l-3-1c-.7-.2-1.5 0-2 .5l-1.1 1.1a12 12 0 0 1-5.2-5.2l1.1-1.1c.5-.5.7-1.3.5-2l-1-3c-.3-.9-1.1-1.4-2-1.3Z"/></svg></i><span><b>극장장 문의</b><small id="contact-sub">외부 대관 · 극장 이용 · 기타 문의</small></span></a></div>
+
 </nav>
 <details><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10M12 7v10"/></svg>홈 화면에 추가하는 방법</summary>
 <p><strong>아이폰</strong>Safari에서 이 페이지를 열고 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요.</p>
@@ -107,7 +107,10 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 <p>정단원 승격일(4월 승격식)을 기준으로 세요.</p>
 <p><b>24기부터</b> 1999 + 기수 년 4월<br>예) 27기 → 2026년 4월</p>
 <p><b>23기까지</b> 1998 + 기수 년 4월<br>코로나로 23기와 24기 사이에 1년 쉬었어요. 예) 21기 → 2019년 4월</p>
-<p>준단원으로 쉬었던 기간도 포함한 날수예요. 신입워크샵 기간은 들어가지 않아요.</p></details>
+<p>준단원으로 쉬었던 기간도 포함한 날수예요. 신입워크샵 기간은 들어가지 않아요.</p>
+<p><b>명예단원</b> 준단원으로 전환할 때 정단원 기간이 5년 이상이고, 운영진 임기를 마친 적이 있으면 명예단원이 돼요.</p>
+<p><b>고문단원</b> 정단원 기간 10년 이상이고 대표나 부대표를 지냈다면 고문단원이 될 수 있어요.</p>
+<p>준단원·탈퇴로 쉰 기간은 정단원 기간에서 빠지니, 그만큼 기준일이 늦어져요. 정확한 판정은 사무국장에게 물어보세요.</p></details>
 </section>
 <section class="calc" data-panel="ret" hidden>
 <label for="c-ret">준단원 신청일</label><input id="c-ret" type="date">
@@ -141,9 +144,6 @@ function showHome(d){
     box.classList.add('on');
   }else if(d.rentals){txt.textContent=`오늘 극장 · 단원 대관 ${d.rentals}건`;box.classList.add('on');}
   else{txt.textContent='오늘 극장은 비어 있어요';box.classList.remove('on');}
-  const c=d.contact,g=document.getElementById('contact-group');
-  if(c&&c.phone){const a=document.getElementById('contact');a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');document.getElementById('contact-sub').textContent=(c.name&&c.name!=='극장장'?c.name+' · ':'')+c.phone+' · 외부 대관 · 기타 문의';g.hidden=false;}
-  else g.hidden=true;
   showBirthdays(d);
 }
 function showBirthdays(d){
@@ -166,11 +166,16 @@ const res=(el,label,n,sub)=>{el.innerHTML=label?`<div class="res-label">${label}
 const CK='teumsai-calc';let saved={};try{saved=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(CK,JSON.stringify(saved))}catch(e){}};
 function calcWith(){
-  const el=document.getElementById('r-with'),gi=parseInt(document.getElementById('c-gi').value,10),t=todayKST();
+  const el=document.getElementById('r-with'),gi=parseInt(document.getElementById('c-gi').value,10),t=todayKST(),ty=Number(t.slice(0,4));
   if(!(gi>=1&&gi<=99)){res(el,'기수를 넣으면','D+?','정단원으로 함께한 날을 알려드려요');return;}
   const y=(gi>=24?1999:1998)+gi,p=`${y}-04-01`;
+  if(y>ty+1){res(el,'아직 없는 기수예요','—','기수를 다시 확인해 주세요');return;}
   if(p>t){res(el,'정단원 승격(예상)까지',`D-${num(daysBetween(t,p))}`,`${y}년 4월 승격식 예상`);return;}
-  res(el,'정단원으로 함께한 지',`D+${num(daysBetween(p,t)+1)}`,`${y}년 4월 승격 기준 · 약 ${Math.floor(daysBetween(p,t)/365.25)}년째`);
+  const yrs=ty-y-(t.slice(5)<'04-01'?1:0);
+  res(el,'정단원으로 함께한 지',`D+${num(daysBetween(p,t)+1)}`,`${y}년 4월 승격 기준 · ${yrs+1}년째`);
+  const ms=(label,n)=>{const d=`${y+n}-04-01`,left=daysBetween(t,d);
+    return left>0?`<li class="${left<=100?'soon':''}"><span>${label} 기간 기준(정단원 ${n}년)</span><b>D-${num(left)}</b></li>`:`<li><span>${label} 기간 기준(정단원 ${n}년)</span><b>채웠어요 ✓</b></li>`;};
+  el.insertAdjacentHTML('beforeend',`<ul class="ms">${ms('명예단원',5)}${ms('고문단원',10)}</ul>`);
 }
 function calcRet(){
   const el=document.getElementById('r-ret'),v=document.getElementById('c-ret').value,t=todayKST();
