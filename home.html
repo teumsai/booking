@@ -73,6 +73,8 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 .res{text-align:center;margin-top:16px;min-height:96px}.res-label{font-size:.9375rem;color:var(--secondary)}
 .res-num{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}.res-sub{font-size:.875rem;color:var(--secondary);margin-top:4px}
 .ms{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:8px}.ms li{display:flex;justify-content:space-between;gap:10px;font-size:.9375rem;color:var(--secondary)}.ms li b{display:inline;font-size:inherit;color:var(--ink);white-space:nowrap}.ms li.soon b{color:#8657cf}
+.checks{display:grid;gap:6px;margin-top:12px}.checks label{display:flex;align-items:center;gap:9px;margin:0;font-size:.9375rem;color:var(--ink);cursor:pointer;min-height:36px}.checks input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex:none;padding:0}
+.ms li .no{display:inline;font-size:.875rem;color:var(--secondary);font-weight:500}
 .tip{margin-top:12px}.tip summary{justify-content:flex-start;font-size:.9375rem;min-height:40px}.tip p{margin:6px 2px;font-size:.9375rem;color:var(--secondary);text-align:left}.tip b{display:inline;font-size:inherit;color:var(--ink)}
 </style></head>
 <body><main>
@@ -102,15 +104,16 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 <div class="seg" role="tablist"><button type="button" role="tab" data-tab="with" aria-selected="true">함께한 날</button><button type="button" role="tab" data-tab="ret" aria-selected="false">준단원 복귀</button><button type="button" role="tab" data-tab="stage" aria-selected="false">후원단원</button></div>
 <section class="calc" data-panel="with">
 <label for="c-gi">내 기수</label><div class="row"><input id="c-gi" type="number" inputmode="numeric" min="1" max="99" placeholder="예: 20"><span>기</span></div>
+<div class="checks"><label><input type="checkbox" id="c-staff"> 운영진 임기를 마친 적이 있어요</label><label><input type="checkbox" id="c-rep"> 대표나 부대표를 지냈어요</label></div>
 <div class="res" id="r-with"></div>
 <details class="tip"><summary>어떻게 계산하나요?</summary>
 <p>정단원 승격일(4월 승격식)을 기준으로 세요.</p>
 <p><b>24기부터</b> 1999 + 기수 년 4월<br>예) 27기 → 2026년 4월</p>
 <p><b>23기까지</b> 1998 + 기수 년 4월<br>코로나로 23기와 24기 사이에 1년 쉬었어요. 예) 21기 → 2019년 4월</p>
 <p>준단원으로 쉬었던 기간도 포함한 날수예요. 신입워크샵 기간은 들어가지 않아요.</p>
-<p><b>명예단원</b> 준단원으로 전환할 때 정단원 기간이 5년 이상이고, 운영진 임기를 마친 적이 있으면 명예단원이 돼요.</p>
-<p><b>고문단원</b> 정단원 기간 10년 이상이고 대표나 부대표를 지냈다면 고문단원이 될 수 있어요.</p>
-<p>준단원·탈퇴로 쉰 기간은 정단원 기간에서 빠지니, 그만큼 기준일이 늦어져요. 정확한 판정은 사무국장에게 물어보세요.</p></details>
+<p><b>명예단원</b> 활동 기간이 합쳐서 5년 이상이고 운영진 임기를 마친 사람이 준단원이 되면 명예단원이에요. 10년치 회비만큼 기부해도 명예단원이 될 수 있어요.</p>
+<p><b>고문단원</b> 활동 기간이 합쳐서 10년 이상인 정단원 중 대표나 부대표를 지낸 사람이에요.</p>
+<p>준단원·탈퇴로 쉰 기간은 활동 기간에서 빠지니 그만큼 기준일이 늦어져요. 자격은 운영회의 의결로 대표가 부여해요. (회칙 제7조)</p></details>
 </section>
 <section class="calc" data-panel="ret" hidden>
 <label for="c-ret">준단원 신청일</label><input id="c-ret" type="date">
@@ -118,7 +121,9 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 <details class="tip"><summary>신청일을 모르겠어요</summary>
 <p>네이버 카페 <b>단원변동 게시판</b>에서 내가 쓴 준단원 신청 글의 날짜를 확인하세요. 2025년까지의 기록은 예전 다음 카페에 있어요.</p>
 <p>그래도 모르겠으면 <b>사무국장</b>에게 물어보세요.</p>
-<p>준단원 신청일로부터 <b>6개월</b>이 지나면 정단원으로 복귀할 수 있어요. 명예단원은 기간 제한이 없고, 탈퇴한 적이 있으면 총회 의결이 필요해요.</p></details>
+<p>준단원이 된 날부터 <b>6개월이 지난 뒤 열리는 정기모임</b>에 참석하면 정단원으로 복귀할 수 있어요.</p>
+<p>복귀 후 배우나 연출로 참여하려면 복귀한 뒤 신입워크샵이나 정기공연에 한 번 참여해야 해요.</p>
+<p>명예단원은 운영회의 동의를 얻어 시기와 상관없이 복귀할 수 있어요. 탈퇴했다가 돌아오는 경우는 총회 의결이 필요해요. (회칙 제11조)</p></details>
 </section>
 <section class="calc" data-panel="stage" hidden>
 <div class="res" id="r-stage"></div>
@@ -173,17 +178,19 @@ function calcWith(){
   if(p>t){res(el,'정단원 승격(예상)까지',`D-${num(daysBetween(t,p))}`,`${y}년 4월 승격식 예상`);return;}
   const yrs=ty-y-(t.slice(5)<'04-01'?1:0);
   res(el,'정단원으로 함께한 지',`D+${num(daysBetween(p,t)+1)}`,`${y}년 4월 승격 기준 · ${yrs+1}년째`);
-  const ms=(label,n)=>{const d=`${y+n}-04-01`,left=daysBetween(t,d);
-    return left>0?`<li class="${left<=100?'soon':''}"><span>${label} 기간 기준(정단원 ${n}년)</span><b>D-${num(left)}</b></li>`:`<li><span>${label} 기간 기준(정단원 ${n}년)</span><b>채웠어요 ✓</b></li>`;};
-  el.insertAdjacentHTML('beforeend',`<ul class="ms">${ms('명예단원',5)}${ms('고문단원',10)}</ul>`);
+  const staff=document.getElementById('c-staff').checked,rep=document.getElementById('c-rep').checked;
+  const ms=(label,n,ok,need)=>{const d=`${y+n}-04-01`,left=daysBetween(t,d);
+    const right=!ok?`<b class="no">${need}</b>`:left>0?`<b>D-${num(left)}</b>`:'<b>조건 충족 ✓</b>';
+    return `<li class="${ok&&left>0&&left<=100?'soon':''}"><span>${label} (활동 ${n}년)</span>${right}</li>`;};
+  el.insertAdjacentHTML('beforeend',`<ul class="ms">${ms('명예단원',5,staff,'운영진 임기 필요')}${ms('고문단원',10,rep,'대표·부대표 역임 필요')}</ul>`);
 }
 function calcRet(){
   const el=document.getElementById('r-ret'),v=document.getElementById('c-ret').value,t=todayKST();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){res(el,'신청일을 넣으면','D-?','정단원 복귀 가능일을 알려드려요');return;}
   if(v>t){res(el,'신청일이 오늘보다 뒤예요','—','날짜를 다시 확인해 주세요');return;}
   const can=addMonths(v,6),d=daysBetween(t,can);
-  if(d>0)res(el,'정단원 복귀 가능일까지',`D-${num(d)}`,`${dot(can)}부터 복귀 신청 가능`);
-  else res(el,'정단원 복귀','신청 가능',`${dot(can)}에 6개월이 지났어요`);
+  if(d>0)res(el,'준단원 6개월이 지나는 날까지',`D-${num(d)}`,`${dot(can)} 이후 열리는 정기모임에 참석하면 복귀할 수 있어요`);
+  else res(el,'정단원 복귀 가능','다음 정기모임',`${dot(can)}에 6개월이 지났어요. 정기모임에 참석하면 복귀할 수 있어요`);
 }
 function calcStage(){
   const t=todayKST(),next=`${Number(t.slice(0,4))+1}-01-01`;
@@ -192,6 +199,7 @@ function calcStage(){
 const gi=document.getElementById('c-gi'),rd=document.getElementById('c-ret');
 if(saved.gi)gi.value=saved.gi;if(saved.ret)rd.value=saved.ret;rd.max=todayKST();
 gi.addEventListener('input',()=>{saved.gi=gi.value;save();calcWith();});
+['c-staff','c-rep'].forEach(id=>{const c=document.getElementById(id);c.checked=!!saved[id];c.addEventListener('change',()=>{saved[id]=c.checked;save();calcWith();});});
 rd.addEventListener('input',()=>{saved.ret=rd.value;save();calcRet();});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
   document.querySelectorAll('.seg [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
