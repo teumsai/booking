@@ -54,11 +54,29 @@ details{margin:20px 4px 0}summary{cursor:pointer;color:var(--blue);font-size:1re
 .today{display:flex;align-items:center;gap:8px;margin:-12px 6px 20px;font-size:.9375rem;color:var(--secondary);min-height:1.4em}
 .today .dot{width:7px;height:7px;border-radius:50%;background:var(--arrow);flex:none}
 .today.on .dot{background:#8657cf}.today b{display:inline;font-size:inherit;color:var(--ink);font-weight:600}
-.today+.bday{margin-top:-14px}.bday{align-items:flex-start;gap:6px}.bday .cake{width:14px;margin:.1em -3px 0 -3px;flex:none;font-size:.8125rem;line-height:1.2;text-align:center}
+[hidden]{display:none!important}.today+.bday{margin-top:-14px}.bday{align-items:flex-start;gap:6px}.bday .cake{width:14px;margin:.1em -3px 0 -3px;flex:none;font-size:.8125rem;line-height:1.2;text-align:center}
+.mybtn{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--secondary);display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
+.mybtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+dialog#my{border:0;padding:0;margin:auto auto 0;width:100%;max-width:510px;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;max-height:90svh}
+dialog#my::backdrop{background:rgba(0,0,0,.35)}
+@media(min-width:600px){dialog#my{margin:auto;border-radius:24px}}
+.my-in{padding:18px 20px calc(22px + env(safe-area-inset-bottom))}
+.my-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.my-top h2{margin:0;font-size:1.25rem}
+.my-x{border:0;background:var(--card);border-radius:50%;width:36px;height:36px;font-size:1.1rem;color:var(--secondary);cursor:pointer;padding:0;min-height:auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--tap);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px 4px;font:inherit;font-size:.9375rem;color:var(--secondary);cursor:pointer;min-height:40px}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.calc{background:var(--card);border-radius:20px;padding:18px}.calc[hidden]{display:none}
+.calc label{display:block;font-size:.9375rem;color:var(--secondary);margin-bottom:6px}
+.calc input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+.calc .row{display:flex;align-items:center;gap:8px}.calc .row input{flex:1}.calc .row span{flex:none;color:var(--secondary)}
+.res{text-align:center;margin-top:16px;min-height:96px}.res-label{font-size:.9375rem;color:var(--secondary)}
+.res-num{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}.res-sub{font-size:.875rem;color:var(--secondary);margin-top:4px}
+.tip{margin-top:12px}.tip summary{justify-content:flex-start;font-size:.9375rem;min-height:40px}.tip p{margin:6px 2px;font-size:.9375rem;color:var(--secondary);text-align:left}.tip b{display:inline;font-size:inherit;color:var(--ink)}
 #contact-group{margin-top:14px}#contact-group a{border-radius:22px}
 </style></head>
 <body><main>
-<header><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg><h1>극단틈새<span class="sep" aria-hidden="true">|</span>바로가기</h1></header>
+<header><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg><h1>극단틈새<span class="sep" aria-hidden="true">|</span>바로가기</h1><button type="button" class="mybtn" id="mybtn" aria-label="틈새 D-day 계산기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></button></header>
 <p id="today" class="today" aria-live="polite"><span class="dot"></span><span id="today-text">오늘 극장 일정 확인 중…</span></p>
 <p id="bday" class="today bday" hidden><span class="cake" aria-hidden="true">🎂</span><span id="bday-text"></span></p>
 <nav aria-label="단원 바로가기">
@@ -79,6 +97,33 @@ details{margin:20px 4px 0}summary{cursor:pointer;color:var(--blue);font-size:1re
 <p><strong>안드로이드</strong>Chrome에서 오른쪽 위 ⋮ 메뉴를 누르고 ‘홈 화면에 추가’를 선택하세요.</p>
 <p>카카오톡에서 열었다면 아래 주소를 복사해 Safari나 Chrome에 붙여 넣으세요.</p>
 <button type="button" id="copy">틈새 바로가기 주소 복사</button><p id="hint" role="status"></p></details>
+<dialog id="my" aria-labelledby="my-title"><div class="my-in">
+<div class="my-top"><h2 id="my-title" tabindex="-1" autofocus style="outline:none">틈새 D-day 계산기</h2><button type="button" class="my-x" id="my-x" aria-label="닫기">✕</button></div>
+<div class="seg" role="tablist"><button type="button" role="tab" data-tab="with" aria-selected="true">함께한 날</button><button type="button" role="tab" data-tab="ret" aria-selected="false">준단원 복귀</button><button type="button" role="tab" data-tab="stage" aria-selected="false">후원단원</button></div>
+<section class="calc" data-panel="with">
+<label for="c-gi">내 기수</label><div class="row"><input id="c-gi" type="number" inputmode="numeric" min="1" max="99" placeholder="예: 20"><span>기</span></div>
+<div class="res" id="r-with"></div>
+<details class="tip"><summary>어떻게 계산하나요?</summary>
+<p>정단원 승격일(4월 승격식)을 기준으로 세요.</p>
+<p><b>24기부터</b> 1999 + 기수 년 4월<br>예) 27기 → 2026년 4월</p>
+<p><b>23기까지</b> 1998 + 기수 년 4월<br>코로나로 23기와 24기 사이에 1년 쉬었어요. 예) 21기 → 2019년 4월</p>
+<p>준단원으로 쉬었던 기간도 포함한 날수예요. 신입워크샵 기간은 들어가지 않아요.</p></details>
+</section>
+<section class="calc" data-panel="ret" hidden>
+<label for="c-ret">준단원 신청일</label><input id="c-ret" type="date">
+<div class="res" id="r-ret"></div>
+<details class="tip"><summary>신청일을 모르겠어요</summary>
+<p>네이버 카페 <b>단원변동 게시판</b>에서 내가 쓴 준단원 신청 글의 날짜를 확인하세요. 2025년까지의 기록은 예전 다음 카페에 있어요.</p>
+<p>그래도 모르겠으면 <b>사무국장</b>에게 물어보세요.</p>
+<p>준단원 신청일로부터 <b>6개월</b>이 지나면 정단원으로 복귀할 수 있어요. 명예단원은 기간 제한이 없고, 탈퇴한 적이 있으면 총회 의결이 필요해요.</p></details>
+</section>
+<section class="calc" data-panel="stage" hidden>
+<div class="res" id="r-stage"></div>
+<details class="tip" open><summary>후원단원은요</summary>
+<p>1월 안에 신청하면 <b>그해 12월 31일까지</b> 배우, 목소리 출연, 페스티발, 연출 등 무대에 서는 활동을 쉬어요.</p>
+<p><b>다음 해 1월 1일</b>부터 다시 무대에 설 수 있어요. (2027년 시범 운영)</p></details>
+</section>
+</div></dialog>
 </main><script>
 const url=new URL('home.html',location.href).href;
 document.getElementById('copy').onclick=async()=>{const hint=document.getElementById('hint');try{await navigator.clipboard.writeText(url);hint.textContent='주소를 복사했어요.'}catch{hint.textContent=url}};
@@ -111,6 +156,46 @@ function showBirthdays(d){
   txt.innerHTML=(now.length?'오늘 생일 · ':'다가오는 생일 · ')+shown+(list.length>max?` 외 ${list.length-max}명`:'')+(now.length?' 축하해요!':'');
   box.hidden=false;
 }
+const todayKST=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+const num=n=>n.toLocaleString('ko-KR');
+const U=ymd=>{const [y,m,d]=ymd.split('-').map(Number);return Date.UTC(y,m-1,d);};
+const daysBetween=(a,b)=>Math.round((U(b)-U(a))/864e5);
+const dot=ymd=>ymd.replace(/-/g,'.');
+const addMonths=(ymd,n)=>{const [y,m,d]=ymd.split('-').map(Number);const t=new Date(Date.UTC(y,m-1+n,1));const last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(d,last));return t.toISOString().slice(0,10);};
+const res=(el,label,n,sub)=>{el.innerHTML=label?`<div class="res-label">${label}</div><div class="res-num">${n}</div><div class="res-sub">${sub||''}</div>`:'';};
+const CK='teumsai-calc';let saved={};try{saved=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(CK,JSON.stringify(saved))}catch(e){}};
+function calcWith(){
+  const el=document.getElementById('r-with'),gi=parseInt(document.getElementById('c-gi').value,10),t=todayKST();
+  if(!(gi>=1&&gi<=99)){res(el,'기수를 넣으면','D+?','정단원으로 함께한 날을 알려드려요');return;}
+  const y=(gi>=24?1999:1998)+gi,p=`${y}-04-01`;
+  if(p>t){res(el,'정단원 승격(예상)까지',`D-${num(daysBetween(t,p))}`,`${y}년 4월 승격식 예상`);return;}
+  res(el,'정단원으로 함께한 지',`D+${num(daysBetween(p,t)+1)}`,`${y}년 4월 승격 기준 · 약 ${Math.floor(daysBetween(p,t)/365.25)}년째`);
+}
+function calcRet(){
+  const el=document.getElementById('r-ret'),v=document.getElementById('c-ret').value,t=todayKST();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){res(el,'신청일을 넣으면','D-?','정단원 복귀 가능일을 알려드려요');return;}
+  if(v>t){res(el,'신청일이 오늘보다 뒤예요','—','날짜를 다시 확인해 주세요');return;}
+  const can=addMonths(v,6),d=daysBetween(t,can);
+  if(d>0)res(el,'정단원 복귀 가능일까지',`D-${num(d)}`,`${dot(can)}부터 복귀 신청 가능`);
+  else res(el,'정단원 복귀','신청 가능',`${dot(can)}에 6개월이 지났어요`);
+}
+function calcStage(){
+  const t=todayKST(),next=`${Number(t.slice(0,4))+1}-01-01`;
+  res(document.getElementById('r-stage'),'다음 무대 가능일까지',`D-${num(daysBetween(t,next))}`,`${dot(next)}부터 무대 활동 가능`);
+}
+const gi=document.getElementById('c-gi'),rd=document.getElementById('c-ret');
+if(saved.gi)gi.value=saved.gi;if(saved.ret)rd.value=saved.ret;rd.max=todayKST();
+gi.addEventListener('input',()=>{saved.gi=gi.value;save();calcWith();});
+rd.addEventListener('input',()=>{saved.ret=rd.value;save();calcRet();});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
+  document.querySelectorAll('.seg [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.calc').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);saved.tab=b.dataset.tab;save();});
+if(saved.tab){const b=document.querySelector(`.seg [data-tab="${saved.tab}"]`);if(b)b.click();}
+const dlg=document.getElementById('my');
+document.getElementById('mybtn').onclick=()=>{calcWith();calcRet();calcStage();dlg.showModal();};
+document.getElementById('my-x').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 try{const c=JSON.parse(localStorage.getItem('teumsai-home')||'null');const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());if(c&&c.today===today)showHome(c);}catch(e){}
 fetch(API).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;showHome(j.data);try{localStorage.setItem('teumsai-home',JSON.stringify(j.data))}catch(e){}})
 .catch(()=>{const t=document.getElementById('today-text');if(/확인 중/.test(t.textContent))document.getElementById('today').hidden=true;});
