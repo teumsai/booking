@@ -780,7 +780,7 @@
         <div class="card"><div class="row who-sum"><span class="v">${esc(v)}</span><button type="button" class="who-edit" data-act="whoEdit">변경</button></div></div>`;
     }
     const opt = (val, title, sub) => `<label class="choice"><input type="radio" name="who" value="${val}" ${S.who === val ? 'checked' : ''}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>준단원이나 외부인이 함께 이용하면 외부 대관이에요. 극장장에게 별도로 문의해 주세요.${CFG && CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 극장장에게 외부 대관을 문의해 주세요.${CFG && CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
     const newbieBlock = S.newbie ? `
       <p class="label">신입단원끼리 이용하는 목적</p>
       <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적">

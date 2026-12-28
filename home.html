@@ -16,7 +16,11 @@
 <link rel="manifest" href="home.webmanifest">
 <meta property="og:title" content="극단틈새 | 바로가기">
 <meta property="og:description" content="카페, 구글 캘린더, 대관, 의상·소품 대여, 공지방과 소통방을 한곳에서 열어보세요.">
-<meta property="og:image" content="https://teumsai.github.io/booking/home-512.png">
+<meta property="og:image" content="https://teumsai.github.io/booking/home-share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="직장인극단 틈새 로고와 틈새 바로가기 제목">
 <meta property="og:url" content="https://teumsai.github.io/booking/home.html">
 <style>
 *{box-sizing:border-box}
@@ -29,7 +33,7 @@ header{display:flex;align-items:center;gap:13px;margin:0 3px 26px}header svg{wid
 a{display:flex;align-items:center;color:inherit;text-decoration:none;position:relative;-webkit-tap-highlight-color:transparent}
 .primary a,.group{background:var(--card);border-radius:22px}
 .primary a{flex-direction:column;justify-content:center;min-height:154px;gap:14px;padding:16px 4px;text-align:center}
-i{display:grid;place-items:center;flex:none;background:var(--accent);color:white;width:38px;height:38px;border-radius:10px;font-style:normal}
+i{display:grid;place-items:center;flex:none;background:var(--soft);color:var(--accent);width:38px;height:38px;border-radius:10px;font-style:normal}
 i svg{width:72%;height:72%;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 .primary i{width:56px;height:56px;border-radius:15px}
 b{display:block;font-size:1.125rem;font-weight:600;line-height:1.32;letter-spacing:-.02em}
@@ -38,7 +42,7 @@ b{display:block;font-size:1.125rem;font-weight:600;line-height:1.32;letter-spaci
 .group a:first-child{border-radius:22px 22px 0 0}.group a:last-child{border-radius:0 0 22px 22px}
 .group a+a:before{content:"";position:absolute;top:0;left:71px;right:0;height:1px;background:var(--line);transform:scaleY(.6)}
 .group a:after{content:"";width:8px;height:8px;border-top:2px solid var(--arrow);border-right:2px solid var(--arrow);transform:rotate(45deg);margin-left:auto;margin-right:3px;flex:none}
-small{display:block;font-size:.9375rem;color:var(--secondary);margin-top:3px}small em{font-style:normal;font-weight:600;color:#c0392b}
+small{display:block;font-size:.9375rem;color:var(--secondary);margin-top:3px}small em{font-style:normal;font-weight:600;color:#b4432f}.kk{--soft:rgba(254,229,0,.32);--accent:#3c1e1e}@media(prefers-color-scheme:dark){small em{color:#ff8a75}.kk{--soft:rgba(254,229,0,.16);--accent:#fee500}}
 a:active{background:var(--tap)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media(hover:hover){a:hover{background:var(--tap)}}
 details{margin:20px 4px 0}summary{cursor:pointer;color:var(--blue);font-size:1rem;font-weight:500;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}summary::-webkit-details-marker{display:none}summary svg{width:20px;height:20px}details p{margin:14px 0;font-size:1rem}details strong{display:block;margin-bottom:3px}button{background:var(--card);border:0;padding:13px;border-radius:14px;color:var(--blue);font:inherit;font-weight:600;width:100%;cursor:pointer}#hint{overflow-wrap:anywhere;text-align:center}
@@ -47,20 +51,26 @@ details{margin:20px 4px 0}summary{cursor:pointer;color:var(--blue);font-size:1re
 @media(min-width:900px){main{max-width:680px}}
 @media(display-mode:standalone){details{display:none}}
 .sep{font-weight:300;color:var(--arrow);margin:0 .32em}
+.today{display:flex;align-items:center;gap:8px;margin:-12px 6px 20px;font-size:.9375rem;color:var(--secondary);min-height:1.4em}
+.today .dot{width:7px;height:7px;border-radius:50%;background:var(--arrow);flex:none}
+.today.on .dot{background:#8657cf}.today b{display:inline;font-size:inherit;color:var(--ink);font-weight:600}
+#contact-group{margin-top:14px}#contact-group a{border-radius:22px}
 </style></head>
 <body><main>
 <header><svg viewBox="0 0 718 448" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="123" y="0" width="276" height="49"/><rect x="184" y="80" width="215" height="49"/><rect x="123" y="160" width="276" height="49"/><rect x="0" y="239" width="399" height="49"/><rect x="123" y="319" width="276" height="49"/><rect x="184" y="399" width="215" height="49"/><rect x="430" y="0" width="48" height="448"/><rect x="509" y="184" width="49" height="264"/><rect x="589" y="92" width="49" height="356"/><rect x="669" y="0" width="49" height="448"/></g></svg><h1>극단틈새<span class="sep" aria-hidden="true">|</span>바로가기</h1></header>
+<p id="today" class="today" aria-live="polite"><span class="dot"></span><span id="today-text">오늘 극장 일정 확인 중…</span></p>
 <nav aria-label="단원 바로가기">
 <div class="primary">
-<a href="https://cafe.naver.com/playteumsai"><i aria-hidden="true" style="--accent:#00b653"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M3 10h17v6a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8Z"/><path d="M19 11h2.5a4 4 0 0 1 0 8H19"/><path fill="currentColor" stroke="none" d="M10 8C9 3 14 2 18 2c0 5-4 7-8 6Z"/></svg></i><span><b>네이버 카페</b></span></a>
-<a href="https://calendar.google.com/calendar/u/0/embed?height=600&amp;wkst=1&amp;ctz=Asia/Seoul&amp;showPrint=0&amp;src=dGV1bXNhaS4xOTk3QGdtYWlsLmNvbQ&amp;src=dXNnMjM1cmo1aDVqdDNpZG05YTBlc2RsMTRAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ&amp;src=azJmOGY1OGQ2NWpxOTluNDFlanBhMHA0ZGNAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ&amp;src=dGZkNm9nNmdoNHJrdXJxY3RyOHE1dXNnbGdAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ&amp;color=%23039be5&amp;color=%23009688&amp;color=%23f4511e&amp;color=%23f6bf26"><i aria-hidden="true" style="--accent:#2874e8"><svg viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="20" rx="4"/><path d="M9 3v5m10-5v5M3 11h22M8 16h1m4.5 0h1M19 16h1M8 20h1m4.5 0h1M19 20h1"/></svg></i><span><b>구글 캘린더</b></span></a>
+<a href="https://cafe.naver.com/playteumsai"><i aria-hidden="true" style="--accent:#00b653;--soft:rgba(0,182,83,0.14)"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M3 10h17v6a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8Z"/><path d="M19 11h2.5a4 4 0 0 1 0 8H19"/><path fill="currentColor" stroke="none" d="M10 8C9 3 14 2 18 2c0 5-4 7-8 6Z"/></svg></i><span><b>네이버 카페</b></span></a>
+<a href="https://calendar.google.com/calendar/u/0/embed?height=600&amp;wkst=1&amp;ctz=Asia/Seoul&amp;showPrint=0&amp;src=dGV1bXNhaS4xOTk3QGdtYWlsLmNvbQ&amp;src=dXNnMjM1cmo1aDVqdDNpZG05YTBlc2RsMTRAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ&amp;src=azJmOGY1OGQ2NWpxOTluNDFlanBhMHA0ZGNAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ&amp;src=dGZkNm9nNmdoNHJrdXJxY3RyOHE1dXNnbGdAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ&amp;color=%23039be5&amp;color=%23009688&amp;color=%23f4511e&amp;color=%23f6bf26"><i aria-hidden="true" style="--accent:#2874e8;--soft:rgba(40,116,232,0.14)"><svg viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="20" rx="4"/><path d="M9 3v5m10-5v5M3 11h22M8 16h1m4.5 0h1M19 16h1M8 20h1m4.5 0h1M19 20h1"/></svg></i><span><b>구글 캘린더</b></span></a>
 </div>
 <div class="group">
-<a href="https://teumsai.github.io/booking/"><i aria-hidden="true" style="--accent:#087bf1"><svg viewBox="0 0 28 28"><path d="M5 5.5h18a2 2 0 0 1 2 2v3.5a3 3 0 0 0 0 6v3.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V17a3 3 0 0 0 0-6V7.5a2 2 0 0 1 2-2Z"/><path d="m9.5 14 3 3 6-6"/></svg></i><span><b>대관시스템</b><small>대관 신청 · 예약 조회 · 취소</small></span></a>
-<a href="https://script.google.com/macros/s/AKfycbwosBimUVms6IOoEF_PxyUs3lxLtfzFIJlwY4C6PJr3kCSLx9comvJJSdJqXBMA3M0G/exec"><i aria-hidden="true" style="--accent:#8657cf"><svg viewBox="0 0 28 28"><path d="M11 7a3 3 0 1 1 4 2.83c-1 .4-1 1-1 2.4L2.8 20A1.3 1.3 0 0 0 3.5 22h21a1.3 1.3 0 0 0 .7-2L14 12.23"/></svg></i><span><b>의상·소품 대여</b><small>대여 · 반납 · 등록</small></span></a>
-<a href="https://open.kakao.com/o/gMW6HXZf"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAABFCAMAAADEkbAlAAACHFBMVEUAAAD//wD65AD74wD74QD64QD74QD64QD85AD64gD/7QD74QD/6AD64QD/5wD33QHQtQehhg9+YRRuUhZfQhlQMhtAIx5BJB5/YhTs0wOkiA5DJR08Hh5EJh3XvgaGahNCJR5CJB2HaxPfxgVvUhZwUxbgxwX43wGliQ6lig754AHgxwRkRxhlSBjiyATcwgVRMxvdxAVMLxxNMBzZwAZJKxxKLBxmShiegg/YvwY/Ih7awAWEZxPw1gJMLhx5XRV6XhWIbBNsUBdbPhpiRRmFaBNXORpgQxlFJx3x2AKtkg3UugZjRhh0WBby2QL33gFIKx2KbhLMsgj64QHnzgSwlQxrTheOchHSuAfTuQfkywT12wG+owrOswdSNBtaPRqbgBDbwQWxlgxFKB2RdhGPcxFVOBu7oAo/IR7VuwapjQ2YfBB4WxW8oQrr0gNdPxlpTBf23AHBpwrexQXXvQajhw49Hx7nzQPmzQQ+IB5iRRirjw2miw60mQuvlAxxVBaQdBFhRBm3nAvBpgn02wJ9YBS5nwuymAzNswjEqQnlzASYfRB8XxTHrQjv1QJ3WhWegw/LsAhoSxfhxwReQBlyVhZOMRx2WRVcPxpTNht1WRaAZBRnSxh7XxS0mgy9ogpLLRzpzwOVeRCojA2ZfhC2mwtWOBrz2gKafxCojQ6RdRFfQRnWvAbKrwicgA9ZOxrRtgfdwwWOcxJrTxeZD0SAAAAAD3RSTlMAATiHxd/4/0zUDrMh1iDpfNnaAAAC7UlEQVR4AaTBhQFCUQwDwDytUfbfFnfn5w4npbY+pvxsjt5qwR01WcAUVx6yUDhOVimL5RoHnkJIx14IJbCjQlKgmJCsoAqtogmtoQutYwhtYAptQt7akloPTJYzARSGy6c49pyxbdu2bdu2+ZlrGz9xkwzvrc5NT+0TlN843dY2tnb2Do5Ozo4O9i62NtbQpRdxdbN3pwkPezfXB0U8vbwp4OPrKR3x86eugECpSFCwDy1wDwk1joSF00BEpFEkypGGomMsRzxjKSEu3lIkJoFSEv30I0ERlJQUpBtJpjRbvUhKKqU5pelE0vkAvuJIhjsVmVnZmnDSOyeXqrx8qnwKCqkoiqaquEQYKaWqDNfKWQpUkPSprKqmoga16r6unpoGYaSRqqbmlla0tbS0J8RWVaKDZCfQRUU3esj0OvRS4y+K1PXxWj8CqRiAbX3doGnELhRDw9QkiCL1NIuMoGgUYyaR8SpMaA3VpCASbxaZUvbTiLofKZnB7G2Dc4LIvFlkAbZcXEL+vYhixJs30gSRZdPIyhJWyTWs349sWGOTN+oFkZlFk8gWMDk5WYKlxbuIH7eBAl5xrhJEsGMS2cU1f5NHvIf9ImpWIYoM3EX82LePg2LFIY6USNnx8Um4Fkk8xZw3VWfCSC2vneOCXbj0oeIXNDtfQvVrDX4j+bs1Vqn6QxjBn7wy/Nff5D/l1Lj8y//sFP87+zz6j4rHT6iyhzjylA/wTCdS95jS/oFOBJ7elPT8hW5E/oImoB/BS0p5BUsRvKaxxU1YjmDNiQac38AogrK3tOhxFIwjePfeh7o8PoRKTnKiqCNzrB6QjJxQaPWoDZCOfKS5laKm9kmopCOfbg79+dTzy0T7cdRkKMT0Iy+oSf1aBRniyC5VUyPAT0QKSK68nIE00bS8k/z2HfJ+jA1LB2GjjMymFtI6CCyYhmyeSGJXhSqdJqp036jSkaROl5byzjXVuvmUDzhQPvRBtUEYCoeDqAgAJV5JeYzxaW4AAAAASUVORK5CYII=" alt="" width="38" height="38" style="flex:none;object-fit:contain"><span><b>틈새 공지방</b><small><em>정단원 전용</em> · 공식 공지</small></span></a>
-<a href="https://open.kakao.com/o/g0t3Frai"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAABFCAMAAADEkbAlAAACHFBMVEUAAAD//wD65AD74wD74QD64QD74QD64QD85AD64gD/7QD74QD/6AD64QD/5wD33QHQtQehhg9+YRRuUhZfQhlQMhtAIx5BJB5/YhTs0wOkiA5DJR08Hh5EJh3XvgaGahNCJR5CJB2HaxPfxgVvUhZwUxbgxwX43wGliQ6lig754AHgxwRkRxhlSBjiyATcwgVRMxvdxAVMLxxNMBzZwAZJKxxKLBxmShiegg/YvwY/Ih7awAWEZxPw1gJMLhx5XRV6XhWIbBNsUBdbPhpiRRmFaBNXORpgQxlFJx3x2AKtkg3UugZjRhh0WBby2QL33gFIKx2KbhLMsgj64QHnzgSwlQxrTheOchHSuAfTuQfkywT12wG+owrOswdSNBtaPRqbgBDbwQWxlgxFKB2RdhGPcxFVOBu7oAo/IR7VuwapjQ2YfBB4WxW8oQrr0gNdPxlpTBf23AHBpwrexQXXvQajhw49Hx7nzQPmzQQ+IB5iRRirjw2miw60mQuvlAxxVBaQdBFhRBm3nAvBpgn02wJ9YBS5nwuymAzNswjEqQnlzASYfRB8XxTHrQjv1QJ3WhWegw/LsAhoSxfhxwReQBlyVhZOMRx2WRVcPxpTNht1WRaAZBRnSxh7XxS0mgy9ogpLLRzpzwOVeRCojA2ZfhC2mwtWOBrz2gKafxCojQ6RdRFfQRnWvAbKrwicgA9ZOxrRtgfdwwWOcxJrTxeZD0SAAAAAD3RSTlMAATiHxd/4/0zUDrMh1iDpfNnaAAAC7UlEQVR4AaTBhQFCUQwDwDytUfbfFnfn5w4npbY+pvxsjt5qwR01WcAUVx6yUDhOVimL5RoHnkJIx14IJbCjQlKgmJCsoAqtogmtoQutYwhtYAptQt7akloPTJYzARSGy6c49pyxbdu2bdu2+ZlrGz9xkwzvrc5NT+0TlN843dY2tnb2Do5Ozo4O9i62NtbQpRdxdbN3pwkPezfXB0U8vbwp4OPrKR3x86eugECpSFCwDy1wDwk1joSF00BEpFEkypGGomMsRzxjKSEu3lIkJoFSEv30I0ERlJQUpBtJpjRbvUhKKqU5pelE0vkAvuJIhjsVmVnZmnDSOyeXqrx8qnwKCqkoiqaquEQYKaWqDNfKWQpUkPSprKqmoga16r6unpoGYaSRqqbmlla0tbS0J8RWVaKDZCfQRUU3esj0OvRS4y+K1PXxWj8CqRiAbX3doGnELhRDw9QkiCL1NIuMoGgUYyaR8SpMaA3VpCASbxaZUvbTiLofKZnB7G2Dc4LIvFlkAbZcXEL+vYhixJs30gSRZdPIyhJWyTWs349sWGOTN+oFkZlFk8gWMDk5WYKlxbuIH7eBAl5xrhJEsGMS2cU1f5NHvIf9ImpWIYoM3EX82LePg2LFIY6USNnx8Um4Fkk8xZw3VWfCSC2vneOCXbj0oeIXNDtfQvVrDX4j+bs1Vqn6QxjBn7wy/Nff5D/l1Lj8y//sFP87+zz6j4rHT6iyhzjylA/wTCdS95jS/oFOBJ7elPT8hW5E/oImoB/BS0p5BUsRvKaxxU1YjmDNiQac38AogrK3tOhxFIwjePfeh7o8PoRKTnKiqCNzrB6QjJxQaPWoDZCOfKS5laKm9kmopCOfbg79+dTzy0T7cdRkKMT0Iy+oSf1aBRniyC5VUyPAT0QKSK68nIE00bS8k/z2HfJ+jA1LB2GjjMymFtI6CCyYhmyeSGJXhSqdJqp036jSkaROl5byzjXVuvmUDzhQPvRBtUEYCoeDqAgAJV5JeYzxaW4AAAAASUVORK5CYII=" alt="" width="38" height="38" style="flex:none;object-fit:contain"><span><b>틈새 소통방</b><small><em>정단원 전용</em> · 단원 간 자유 대화</small></span></a>
+<a href="https://teumsai.github.io/booking/"><i aria-hidden="true" style="--accent:#087bf1;--soft:rgba(8,123,241,0.14)"><svg viewBox="0 0 28 28"><path d="M5 5.5h18a2 2 0 0 1 2 2v3.5a3 3 0 0 0 0 6v3.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V17a3 3 0 0 0 0-6V7.5a2 2 0 0 1 2-2Z"/><path d="m9.5 14 3 3 6-6"/></svg></i><span><b>대관시스템</b><small>대관 신청 · 예약 조회 · 취소</small></span></a>
+<a href="https://script.google.com/macros/s/AKfycbwosBimUVms6IOoEF_PxyUs3lxLtfzFIJlwY4C6PJr3kCSLx9comvJJSdJqXBMA3M0G/exec"><i aria-hidden="true" style="--accent:#8657cf;--soft:rgba(134,87,207,0.14)"><svg viewBox="0 0 28 28"><path d="M11 7a3 3 0 1 1 4 2.83c-1 .4-1 1-1 2.4L2.8 20A1.3 1.3 0 0 0 3.5 22h21a1.3 1.3 0 0 0 .7-2L14 12.23"/></svg></i><span><b>의상·소품 대여</b><small>대여 · 반납 · 등록</small></span></a>
+<a href="https://open.kakao.com/o/gMW6HXZf"><i aria-hidden="true" class="kk"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M14 5C8.5 5 4 8.5 4 12.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.8c-.1.4.3.7.6.5l4.5-3c.4 0 .8.1 1.2.1 5.5 0 10-3.5 10-7.9S19.5 5 14 5Z"/></svg></i><span><b>틈새 공지방</b><small><em>정단원 전용</em> · 공식 공지</small></span></a>
+<a href="https://open.kakao.com/o/g0t3Frai"><i aria-hidden="true" class="kk"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M14 5C8.5 5 4 8.5 4 12.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.8c-.1.4.3.7.6.5l4.5-3c.4 0 .8.1 1.2.1 5.5 0 10-3.5 10-7.9S19.5 5 14 5Z"/></svg></i><span><b>틈새 소통방</b><small><em>정단원 전용</em> · 단원 간 자유 대화</small></span></a>
 </div>
+<div class="group" id="contact-group" hidden><a id="contact" href="#"><i aria-hidden="true" style="--accent:#34a853;--soft:rgba(52,168,83,.14)"><svg viewBox="0 0 28 28"><path d="M9.6 4.5 7 4.8c-1.3.2-2.3 1.4-2.1 2.7.9 7.7 7 13.8 14.7 14.7 1.3.1 2.5-.8 2.7-2.1l.3-2.6c.1-.9-.4-1.7-1.3-2l-3-1c-.7-.2-1.5 0-2 .5l-1.1 1.1a12 12 0 0 1-5.2-5.2l1.1-1.1c.5-.5.7-1.3.5-2l-1-3c-.3-.9-1.1-1.4-2-1.3Z"/></svg></i><span><b>극장장 문의</b><small id="contact-sub">외부 대관 · 극장 이용 · 기타 문의</small></span></a></div>
 </nav>
 <details><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10M12 7v10"/></svg>홈 화면에 추가하는 방법</summary>
 <p><strong>아이폰</strong>Safari에서 이 페이지를 열고 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요.</p>
@@ -72,4 +82,23 @@ const url=new URL('home.html',location.href).href;
 document.getElementById('copy').onclick=async()=>{const hint=document.getElementById('hint');try{await navigator.clipboard.writeText(url);hint.textContent='주소를 복사했어요.'}catch{hint.textContent=url}};
 if(navigator.standalone)document.querySelector('details').hidden=true;
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.querySelectorAll('nav a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+const API='https://script.google.com/macros/s/AKfycbwfq0bkDxbKpfM4j1_sU09m58PmIpaKScA9Ejrj7EDOkYU1R6uE__7x1UDQyDDc6m9R/exec?action=home';
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showHome(d){
+  const box=document.getElementById('today'),txt=document.getElementById('today-text');
+  const evs=(d.events||[]);
+  if(evs.length){
+    const one=ev=>`<b>${esc(ev.t)}</b> (${ev.all?'종일':hm(ev.s)+'–'+hm(ev.e)})`;
+    txt.innerHTML='오늘 극장 · '+one(evs[0])+(evs.length>1?` 외 ${evs.length-1}건`:'');
+    box.classList.add('on');
+  }else if(d.rentals){txt.textContent=`오늘 극장 · 단원 대관 ${d.rentals}건`;box.classList.add('on');}
+  else{txt.textContent='오늘 극장은 비어 있어요';box.classList.remove('on');}
+  const c=d.contact,g=document.getElementById('contact-group');
+  if(c&&c.phone){const a=document.getElementById('contact');a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');document.getElementById('contact-sub').textContent=(c.name&&c.name!=='극장장'?c.name+' · ':'')+c.phone+' · 외부 대관 · 기타 문의';g.hidden=false;}
+  else g.hidden=true;
+}
+try{const c=JSON.parse(localStorage.getItem('teumsai-home')||'null');const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());if(c&&c.today===today)showHome(c);}catch(e){}
+fetch(API).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;showHome(j.data);try{localStorage.setItem('teumsai-home',JSON.stringify(j.data))}catch(e){}})
+.catch(()=>{const t=document.getElementById('today-text');if(/확인 중/.test(t.textContent))document.getElementById('today').hidden=true;});
 </script></body></html>
