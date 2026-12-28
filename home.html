@@ -196,6 +196,15 @@ const dlg=document.getElementById('my');
 document.getElementById('mybtn').onclick=()=>{calcWith();calcRet();calcStage();dlg.showModal();};
 document.getElementById('my-x').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+// 바로 열기 링크: home.html#dday, #dday-with, #dday-return, #dday-stage
+function openFromHash(){
+  const m=location.hash.match(/^#dday(?:-(with|return|stage))?$/);if(!m)return;
+  const tab={with:'with',return:'ret',stage:'stage'}[m[1]];
+  if(tab){const b=document.querySelector(`.seg [data-tab="${tab}"]`);if(b)b.click();}
+  if(!dlg.open)document.getElementById('mybtn').click();
+}
+openFromHash();addEventListener('hashchange',openFromHash);
+dlg.addEventListener('close',()=>{if(/^#dday/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);});
 try{const c=JSON.parse(localStorage.getItem('teumsai-home')||'null');const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());if(c&&c.today===today)showHome(c);}catch(e){}
 fetch(API).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;showHome(j.data);try{localStorage.setItem('teumsai-home',JSON.stringify(j.data))}catch(e){}})
 .catch(()=>{const t=document.getElementById('today-text');if(/확인 중/.test(t.textContent))document.getElementById('today').hidden=true;});
