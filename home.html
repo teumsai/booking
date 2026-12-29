@@ -303,11 +303,16 @@ function openFromHash(){
 openFromHash();addEventListener('hashchange',openFromHash);
 dlg.addEventListener('close',()=>{if(/^#dday/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);});
 try{const c=JSON.parse(localStorage.getItem('teumsai-home')||'null');if(c&&c.today===todayKST())showHome(c);}catch(e){}
+let loadSeq=0,loadStart=0,loadAc=null;
 function loadHome(){
-  if(loading)return;loading=true;
-  fetch(API).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;loadedAt=Date.now();showHome(j.data);try{localStorage.setItem('teumsai-home',JSON.stringify(j.data))}catch(e){}})
-  .catch(()=>{const t=document.getElementById('today-text');if(/확인 중/.test(t.textContent))document.getElementById('today').hidden=true;})
-  .finally(()=>{loading=false;});
+  // 응답이 15초 넘게 안 오는 요청은 버리고 새로 보낸다(백그라운드에서 멈춘 요청이 이후 갱신을 막지 않게).
+  if(loading){if(Date.now()-loadStart<15000)return;try{loadAc.abort()}catch(e){}}
+  const my=++loadSeq,ac=loadAc=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);loading=true;loadStart=Date.now();
+  fetch(API,{signal:ac.signal}).then(r=>r.json()).then(j=>{if(my!==loadSeq)return;if(!j.ok)throw 0;
+    loadedAt=j.data.today===todayKST()?Date.now():0;   // 자정을 넘겨 도착한 어제 응답이면 다음에 돌아올 때 바로 다시 받는다
+    showHome(j.data);try{localStorage.setItem('teumsai-home',JSON.stringify(j.data))}catch(e){}})
+  .catch(()=>{if(my!==loadSeq)return;const t=document.getElementById('today-text');if(/확인 중/.test(t.textContent))document.getElementById('today').hidden=true;})
+  .finally(()=>{clearTimeout(tm);if(my===loadSeq)loading=false;});
 }
 loadHome();
 // 홈 화면 앱은 다시 열어도 새로 로딩하지 않는다. 돌아왔을 때 날짜가 바뀌었으면 어제 내용을 지우고, 10분이 지났으면 다시 불러온다.
