@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="틈새 바로가기">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="apple-touch-icon" href="home-180.png">
 <link rel="icon" href="home-192.png">
 <link rel="manifest" href="home.webmanifest">
@@ -49,16 +50,17 @@ details{margin:20px 4px 0}summary{cursor:pointer;color:var(--blue);font-size:1re
 @media(max-width:360px),(max-height:690px){main{padding:calc(18px + env(safe-area-inset-top)) 14px 14px}header{margin-bottom:16px}header svg{width:41px}h1{font-size:clamp(1.35rem,7vw,1.55rem)}.primary{gap:10px;margin-bottom:14px}.primary a{min-height:112px;gap:9px;padding:12px 3px}.primary i{width:44px;height:44px;border-radius:12px}.primary b{font-size:1.125rem}.group a{min-height:65px;padding:9px 13px;gap:12px}.group a+a:before{left:63px}small{font-size:.875rem;margin-top:1px}details{margin-top:10px}}
 @media(min-width:600px){main{max-width:600px}header svg{width:56px}.primary{gap:18px}.primary a{min-height:176px}.group a{min-height:88px;padding:16px 22px}.group a+a:before{left:78px}b{font-size:1.1875rem}.primary b{font-size:1.375rem}small{font-size:1rem}}
 @media(min-width:900px){main{max-width:680px}}
-@media(display-mode:standalone){details{display:none}}
+@media(display-mode:standalone){#install-help{display:none}}
 .sep{font-weight:300;color:var(--arrow);margin:0 .32em}
 .today{display:flex;align-items:center;gap:8px;margin:-12px 6px 20px;font-size:.9375rem;color:var(--secondary);min-height:1.4em}
 .today .dot{width:7px;height:7px;border-radius:50%;background:var(--arrow);flex:none}
 .today.on .dot{background:#8657cf}.today b{display:inline;font-size:inherit;color:var(--ink);font-weight:600}
-[hidden]{display:none!important}.today+.bday{margin-top:-14px}.bday{align-items:flex-start;gap:6px}.bday .cake{width:14px;margin:.1em -3px 0 -3px;flex:none;font-size:.8125rem;line-height:1.2;text-align:center}
+[hidden]{display:none!important}.today+.bday{margin-top:-14px}.bday{align-items:flex-start;gap:6px}.bday .cake{width:auto;margin:.05em 0 0 -2px;flex:none;font-size:.8125rem;line-height:1.2}
 .mybtn{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--secondary);display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
 .mybtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 dialog#my{border:0;padding:0;margin:auto auto 0;width:100%;max-width:510px;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;max-height:90svh}
 dialog#my::backdrop{background:rgba(0,0,0,.35)}
+@media(prefers-color-scheme:dark){dialog#my{background:#141416;box-shadow:0 -1px 0 rgba(255,255,255,.16),0 -12px 40px rgba(0,0,0,.6)}dialog#my::backdrop{background:rgba(0,0,0,.65)}.calc{background:#232326}.seg{background:#232326}.seg button[aria-selected=true]{background:#3a3a3e}}
 @media(min-width:600px){dialog#my{margin:auto;border-radius:24px}}
 .my-in{padding:18px 20px calc(22px + env(safe-area-inset-bottom))}
 .my-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.my-top h2{margin:0;font-size:1.25rem}
@@ -69,10 +71,15 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 .calc{background:var(--card);border-radius:20px;padding:18px}.calc[hidden]{display:none}
 .calc label{display:block;font-size:.9375rem;color:var(--secondary);margin-bottom:6px}
 .calc input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+.calc input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:48px;line-height:1.4;text-align:left;background-clip:padding-box}
+.calc input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.calc input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
+.calc{min-width:0;overflow:hidden}
 .calc .row{display:flex;align-items:center;gap:8px}.calc .row input{flex:1}.calc .row span{flex:none;color:var(--secondary)}
 .res{text-align:center;margin-top:16px;min-height:96px}.res-label{font-size:.9375rem;color:var(--secondary)}
-.res-num{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}.res-sub{font-size:.875rem;color:var(--secondary);margin-top:4px}
+.res-num{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}.res-sub{font-size:.875rem;color:var(--secondary);margin-top:4px;text-wrap:balance;word-break:keep-all}
 .ms{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:8px}.ms li{display:flex;justify-content:space-between;gap:10px;font-size:.9375rem;color:var(--secondary)}.ms li b{display:inline;font-size:inherit;color:var(--ink);white-space:nowrap}.ms li.soon b{color:#8657cf}
+.promo{margin-top:10px}.promo summary{justify-content:flex-start;font-size:.9375rem;min-height:36px;color:var(--blue);cursor:pointer;list-style:none}.promo summary::-webkit-details-marker{display:none}.promo label{margin-top:8px}.promo small{display:block;margin-top:6px;font-size:.8125rem;color:var(--secondary)}
 .checks{display:grid;gap:6px;margin-top:12px}.checks label{display:flex;align-items:center;gap:9px;margin:0;font-size:.9375rem;color:var(--ink);cursor:pointer;min-height:36px}.checks input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex:none;padding:0}
 .ms li .no{display:inline;font-size:.875rem;color:var(--secondary);font-weight:500}
 .tip{margin-top:12px}.tip summary{justify-content:flex-start;font-size:.9375rem;min-height:40px}.tip p{margin:6px 2px;font-size:.9375rem;color:var(--secondary);text-align:left}.tip b{display:inline;font-size:inherit;color:var(--ink)}
@@ -94,7 +101,7 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 </div>
 
 </nav>
-<details><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10M12 7v10"/></svg>홈 화면에 추가하는 방법</summary>
+<details id="install-help"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10M12 7v10"/></svg>홈 화면에 추가하는 방법</summary>
 <p><strong>아이폰</strong>Safari에서 이 페이지를 열고 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요.</p>
 <p><strong>안드로이드</strong>Chrome에서 오른쪽 위 ⋮ 메뉴를 누르고 ‘홈 화면에 추가’를 선택하세요.</p>
 <p>카카오톡에서 열었다면 아래 주소를 복사해 Safari나 Chrome에 붙여 넣으세요.</p>
@@ -104,16 +111,18 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 <div class="seg" role="tablist"><button type="button" role="tab" data-tab="with" aria-selected="true">함께한 날</button><button type="button" role="tab" data-tab="ret" aria-selected="false">준단원 복귀</button><button type="button" role="tab" data-tab="stage" aria-selected="false">후원단원</button></div>
 <section class="calc" data-panel="with">
 <label for="c-gi">내 기수</label><div class="row"><input id="c-gi" type="number" inputmode="numeric" min="1" max="99" placeholder="예: 20"><span>기</span></div>
-<div class="checks"><label><input type="checkbox" id="c-staff"> 운영진 임기를 마친 적이 있어요</label><label><input type="checkbox" id="c-rep"> 대표나 부대표를 지냈어요</label></div>
+<details class="promo" id="promo-box"><summary>늦게 승격했다면 승격일 직접 넣기</summary><label for="c-promo">정단원 승격일 (승격식 날)</label><input id="c-promo" type="date"><small>넣으면 기수 추정 대신 이 날짜로 계산해요. 비우면 다시 기수로 계산해요.</small></details>
+<details class="promo" id="gap-box"><summary>준단원으로 쉰 적이 있다면</summary><label for="c-gap">준단원·탈퇴로 쉰 기간 (모두 합쳐서)</label><div class="row"><input id="c-gap" type="number" inputmode="numeric" min="0" max="360" placeholder="예: 8"><span>개월</span></div><small>회칙은 활동 기간을 합쳐서 세요. 쉰 기간만큼 함께한 날에서 빼고 기준일도 늦춰요.</small></details>
+<div class="checks" id="checks"><label><input type="checkbox" id="c-staff"> 운영진 임기를 마친 적이 있어요</label><label><input type="checkbox" id="c-rep"> 대표나 부대표를 지냈어요</label></div>
 <div class="res" id="r-with"></div>
 <details class="tip"><summary>어떻게 계산하나요?</summary>
-<p>정단원 승격일(4월 승격식)을 기준으로 세요.</p>
+<p>정단원 승격일(4월 승격식)을 기준으로 세요. 늦게 승격했다면 위에서 승격일을 직접 넣어 주세요.</p>
 <p><b>24기부터</b> 1999 + 기수 년 4월<br>예) 27기 → 2026년 4월</p>
 <p><b>23기까지</b> 1998 + 기수 년 4월<br>코로나로 23기와 24기 사이에 1년 쉬었어요. 예) 21기 → 2019년 4월</p>
-<p>준단원으로 쉬었던 기간도 포함한 날수예요. 신입워크샵 기간은 들어가지 않아요.</p>
+<p>쉰 기간을 넣지 않으면 승격일부터 오늘까지 전체 날수예요. 신입워크샵 기간은 들어가지 않아요.</p>
 <p><b>명예단원</b> 활동 기간이 합쳐서 5년 이상이고 운영진 임기를 마친 사람이 준단원이 되면 명예단원이에요. 10년치 회비만큼 기부해도 명예단원이 될 수 있어요.</p>
 <p><b>고문단원</b> 활동 기간이 합쳐서 10년 이상인 정단원 중 대표나 부대표를 지낸 사람이에요.</p>
-<p>준단원·탈퇴로 쉰 기간은 활동 기간에서 빠지니 그만큼 기준일이 늦어져요. 자격은 운영회의 의결로 대표가 부여해요. (회칙 제7조)</p></details>
+<p>준단원·탈퇴로 쉰 기간은 활동 기간에서 빠져요. 위 ‘준단원으로 쉰 적이 있다면’에 넣으면 반영돼요. 자격은 운영회의 의결로 대표가 부여해요. (회칙 제7조)</p></details>
 </section>
 <section class="calc" data-panel="ret" hidden>
 <label for="c-ret">준단원 신청일</label><input id="c-ret" type="date">
@@ -135,7 +144,7 @@ dialog#my::backdrop{background:rgba(0,0,0,.35)}
 </main><script>
 const url=new URL('home.html',location.href).href;
 document.getElementById('copy').onclick=async()=>{const hint=document.getElementById('hint');try{await navigator.clipboard.writeText(url);hint.textContent='주소를 복사했어요.'}catch{hint.textContent=url}};
-if(navigator.standalone)document.querySelector('details').hidden=true;
+if(navigator.standalone)document.getElementById('install-help').hidden=true;
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.querySelectorAll('nav a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
 const API='https://script.google.com/macros/s/AKfycbwfq0bkDxbKpfM4j1_sU09m58PmIpaKScA9Ejrj7EDOkYU1R6uE__7x1UDQyDDc6m9R/exec?action=home';
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -170,16 +179,30 @@ const addMonths=(ymd,n)=>{const [y,m,d]=ymd.split('-').map(Number);const t=new D
 const res=(el,label,n,sub)=>{el.innerHTML=label?`<div class="res-label">${label}</div><div class="res-num">${n}</div><div class="res-sub">${sub||''}</div>`:'';};
 const CK='teumsai-calc';let saved={};try{saved=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(CK,JSON.stringify(saved))}catch(e){}};
+const addYears=(ymd,n)=>addMonths(ymd,12*n);
 function calcWith(){
   const el=document.getElementById('r-with'),gi=parseInt(document.getElementById('c-gi').value,10),t=todayKST(),ty=Number(t.slice(0,4));
-  if(!(gi>=1&&gi<=99)){res(el,'기수를 넣으면','D+?','정단원으로 함께한 날을 알려드려요');return;}
-  const y=(gi>=24?1999:1998)+gi,p=`${y}-04-01`;
-  if(y>ty+1){res(el,'아직 없는 기수예요','—','기수를 다시 확인해 주세요');return;}
-  if(p>t){res(el,'정단원 승격(예상)까지',`D-${num(daysBetween(t,p))}`,`${y}년 4월 승격식 예상`);return;}
-  const yrs=ty-y-(t.slice(5)<'04-01'?1:0);
-  res(el,'정단원으로 함께한 지',`D+${num(daysBetween(p,t)+1)}`,`${y}년 4월 승격 기준 · ${yrs+1}년째`);
+  const checks=document.getElementById('checks');checks.hidden=true;
+  const pv=document.getElementById('c-promo').value,direct=/^\d{4}-\d{2}-\d{2}$/.test(pv);
+  let gap=parseInt(document.getElementById('c-gap').value,10);gap=gap>0&&gap<=360?gap:0;
+  let p,basis;
+  if(direct){
+    if(pv>t){res(el,'승격일이 오늘보다 뒤예요','—','날짜를 다시 확인해 주세요');return;}
+    p=pv;basis=`${dot(p)} 승격 기준`;
+  }else{
+    if(!(gi>=1&&gi<=99)){res(el,'기수를 넣으면','D+?','정단원으로 함께한 날을 알려드려요');return;}
+    const y=(gi>=24?1999:1998)+gi;p=`${y}-04-01`;
+    if(y>ty+1){res(el,'아직 없는 기수예요','—','기수를 다시 확인해 주세요');return;}
+    if(p>t){res(el,'정단원 승격(예상)까지',`D-${num(daysBetween(t,p))}`,`${y}년 4월 승격식 예상`);return;}
+    basis=`${y}년 4월 승격 추정`;
+  }
+  const start=addMonths(p,gap);   // 쉰 기간만큼 활동 시작을 늦춘 것과 같다
+  if(start>t){res(el,'쉰 기간이 승격 후 기간보다 길어요','—','쉰 기간을 다시 확인해 주세요');return;}
+  const yrs=ty-Number(start.slice(0,4))-(t.slice(5)<start.slice(5)?1:0);
+  res(el,gap?'정단원으로 활동한 지':'정단원으로 함께한 지',`D+${num(daysBetween(start,t)+1)}`,`${basis}${gap?` · 쉰 ${gap}개월 제외`:''} · ${yrs+1}년째`);
+  checks.hidden=false;
   const staff=document.getElementById('c-staff').checked,rep=document.getElementById('c-rep').checked;
-  const ms=(label,n,ok,need)=>{const d=`${y+n}-04-01`,left=daysBetween(t,d);
+  const ms=(label,n,ok,need)=>{const d=addYears(start,n),left=daysBetween(t,d);
     const right=!ok?`<b class="no">${need}</b>`:left>0?`<b>D-${num(left)}</b>`:'<b>조건 충족 ✓</b>';
     return `<li class="${ok&&left>0&&left<=100?'soon':''}"><span>${label} (활동 ${n}년)</span>${right}</li>`;};
   el.insertAdjacentHTML('beforeend',`<ul class="ms">${ms('명예단원',5,staff,'운영진 임기 필요')}${ms('고문단원',10,rep,'대표·부대표 역임 필요')}</ul>`);
@@ -189,8 +212,8 @@ function calcRet(){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){res(el,'신청일을 넣으면','D-?','정단원 복귀 가능일을 알려드려요');return;}
   if(v>t){res(el,'신청일이 오늘보다 뒤예요','—','날짜를 다시 확인해 주세요');return;}
   const can=addMonths(v,6),d=daysBetween(t,can);
-  if(d>0)res(el,'준단원 6개월이 지나는 날까지',`D-${num(d)}`,`${dot(can)} 이후 열리는 정기모임에 참석하면 복귀할 수 있어요`);
-  else res(el,'정단원 복귀 가능','다음 정기모임',`${dot(can)}에 6개월이 지났어요. 정기모임에 참석하면 복귀할 수 있어요`);
+  if(d>0)res(el,'준단원 6개월이 지나는 날까지',`D-${num(d)}`,`${dot(can)} 이후 정기모임에 참석하면 복귀 가능`);
+  else res(el,'정단원 복귀 가능','다음 정기모임',`${dot(can)}에 6개월이 지났어요 · 정기모임에 참석하면 복귀 가능`);
 }
 function calcStage(){
   const t=todayKST(),next=`${Number(t.slice(0,4))+1}-01-01`;
@@ -199,6 +222,10 @@ function calcStage(){
 const gi=document.getElementById('c-gi'),rd=document.getElementById('c-ret');
 if(saved.gi)gi.value=saved.gi;if(saved.ret)rd.value=saved.ret;rd.max=todayKST();
 gi.addEventListener('input',()=>{saved.gi=gi.value;save();calcWith();});
+const gp=document.getElementById('c-gap');if(saved.gap){gp.value=saved.gap;document.getElementById('gap-box').open=true;}
+gp.addEventListener('input',()=>{saved.gap=gp.value;save();calcWith();});
+const pr=document.getElementById('c-promo');pr.max=todayKST();if(saved.promo){pr.value=saved.promo;document.getElementById('promo-box').open=true;}
+pr.addEventListener('input',()=>{saved.promo=pr.value;save();calcWith();});
 ['c-staff','c-rep'].forEach(id=>{const c=document.getElementById(id);c.checked=!!saved[id];c.addEventListener('change',()=>{saved[id]=c.checked;save();calcWith();});});
 rd.addEventListener('input',()=>{saved.ret=rd.value;save();calcRet();});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
