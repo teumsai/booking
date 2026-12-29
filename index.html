@@ -173,6 +173,8 @@
   .rules li::before { content: "·"; position: absolute; left: 2px; }
   .rules a { color: var(--blue); text-decoration: none; display: inline-block; padding: 6px 8px 6px 0; margin: -6px -8px -6px 0; } /* 모양은 그대로, 누르는 영역만 넓힘 */
   .rules li:has(> a) { padding-top: 3px; padding-bottom: 3px; } /* 링크 두 줄 사이를 살짝 벌려 잘못 누르기 방지 */
+  .rules li:has(+ li > a) > a { padding-bottom: 3px; margin-bottom: -3px; }
+  .rules li:has(> a) + li > a { padding-top: 3px; margin-top: -3px; }
 
   /* 하단 고정 바 */
   .dock {
