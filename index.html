@@ -171,10 +171,6 @@
   .rules { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 24px 4px 0; padding: 0; list-style: none; }
   .rules li { padding-left: 12px; position: relative; }
   .rules li::before { content: "·"; position: absolute; left: 2px; }
-  .rules a { color: var(--blue); text-decoration: none; display: inline-block; padding: 6px 8px 6px 0; margin: -6px -8px -6px 0; } /* 모양은 그대로, 누르는 영역만 넓힘 */
-  .rules li:has(> a) { padding-top: 3px; padding-bottom: 3px; } /* 링크 두 줄 사이를 살짝 벌려 잘못 누르기 방지 */
-  .rules li:has(+ li > a) > a { padding-bottom: 3px; margin-bottom: -3px; }
-  .rules li:has(> a) + li > a { padding-top: 3px; margin-top: -3px; }
 
   /* 하단 고정 바 */
   .dock {
@@ -796,7 +792,8 @@
         <div class="card"><div class="row who-sum"><span class="v">${esc(v)}</span><button type="button" class="who-edit" data-act="whoEdit">변경</button></div></div>`;
     }
     const opt = (val, title, sub) => `<label class="choice"><input type="radio" name="who" value="${val}" ${S.who === val ? 'checked' : ''}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 ${mgrAsk('외부 대관을 문의해')}.${CFG && CFG.extRulesUrl ? `<div style="margin-top:8px"><a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
+    const guestRulesUrl = CFG?.extRulesUrl ?? 'https://cafe.naver.com/playteumsai/549';
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 ${mgrAsk('외부 대관을 문의해')}.${guestRulesUrl ? `<div style="margin-top:8px"><a href="${esc(guestRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
     const newbieBlock = S.newbie ? `
       <p class="label">신입단원끼리 이용하는 목적</p>
       <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적">
@@ -817,14 +814,10 @@
     if (!wasDone && whoDone()) requestAnimationFrame(() => document.getElementById('date-label')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
-  const RULES_FALLBACK = { rulesUrl: 'https://cafe.naver.com/playteumsai/542', extRulesUrl: 'https://cafe.naver.com/playteumsai/549' };
   function rulesHTML() {
-    const r = (CFG && CFG.rulesUrl !== undefined) ? CFG : RULES_FALLBACK;
     return `<ul class="rules">
-          <li>준단원·외부인이 함께하면 외부 대관이에요. ${mgrAsk()}.</li>
+          <li>준단원·외부인이 함께하면 유료 대관이에요. 자세한 내용은 카페 공지 또는 극장장에게 문의해 주세요.</li>
           <li>틈새 공식·공연 일정이 우선해요. 대관이 취소되면 운영진이 연락드려요.</li>
-          ${r.rulesUrl ? `<li><a href="${esc(r.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙 전체 보기 (카페)</a></li>` : ''}
-          ${r.extRulesUrl ? `<li><a href="${esc(r.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></li>` : ''}
         </ul>`;
   }
 
