@@ -171,7 +171,8 @@
   .rules { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 24px 4px 0; padding: 0; list-style: none; }
   .rules li { padding-left: 12px; position: relative; }
   .rules li::before { content: "·"; position: absolute; left: 2px; }
-  .rules a { color: var(--blue); text-decoration: none; }
+  .rules a { color: var(--blue); text-decoration: none; display: inline-block; padding: 6px 8px 6px 0; margin: -6px -8px -6px 0; } /* 모양은 그대로, 누르는 영역만 넓힘 */
+  .rules li:has(> a) { padding-top: 3px; padding-bottom: 3px; } /* 링크 두 줄 사이를 살짝 벌려 잘못 누르기 방지 */
 
   /* 하단 고정 바 */
   .dock {
