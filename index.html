@@ -362,6 +362,7 @@
   .brand .member-badge { display:inline-flex; align-items:center; padding:4px 9px; border-radius:99px; background:#e5e5ea; color:#52525b; font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; }
   @media (max-width: 360px) { .brand { gap:8px; } }
   .who-sum .v { color: var(--ink); font-weight: 600; }
+  .home-btn { margin-left: auto; border: 0; background: var(--fill); color: var(--blue); font: 600 14px/1 var(--font); padding: 8px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .who-edit { border: 0; background: var(--fill); color: var(--blue); font: 600 15px/1 var(--font); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
   .who-q { color: var(--ink); font-size: 17px; font-weight: 700; margin-top: 24px; }
 </style>
@@ -702,11 +703,35 @@
     app.innerHTML = header(true) + (S.tab === 'apply' ? renderForm() : S.tab === 'guide' ? renderGuide() : renderList());
   }
 
+  /** 작성을 시작했으면 머리글에 '처음으로'를 보여 준다 */
+  const showHome = () => S.tab === 'apply' && S.view !== 'done' && (!!S.who || S.start !== null || !!S.purpose);
+  /** 처음(누구와 이용하나요?)으로. 기수·이름은 남겨 다시 적지 않게 한다 */
+  function goHome() {
+    S = Object.assign(fresh(), { gi: S.gi, name: S.name, month: S.month, date: S.date });
+    history.replaceState({ v: 'who' }, '');
+    render(); window.scrollTo(0, 0);
+    if (!initializing) loadMonth(S.month);
+  }
+  // 휴대폰 뒤로가기: 앱을 닫지 않고 앞 단계(이용자 선택·이전 탭)로 돌아간다
+  const navKey = () => S.tab !== 'apply' ? S.tab : S.view === 'done' ? 'done' : whoDone() ? 'form' : 'who';
+  function nav() { const v = navKey(); if (history.state?.v !== v) history.pushState({ v }, ''); }
+  history.replaceState({ v: 'who' }, '');
+  window.addEventListener('popstate', e => {
+    const v = e.state?.v || 'who';
+    if (document.getElementById('confirmed')?.open) document.getElementById('confirmed').close();
+    if (S.view === 'done' && v !== 'done') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date, who: S.who, guest: S.guest, newbie: S.newbie, newbiePurpose: S.newbiePurpose }; S = Object.assign(fresh(), keep); }
+    if (v === 'list' || v === 'guide') { S.tab = v; render(); window.scrollTo(0, 0); if (v === 'list') loadList(); return; }
+    S.tab = 'apply';
+    if (v === 'who') { if (S.who) S.whoEdit = true; render(); window.scrollTo(0, 0); }
+    else { if (S.who && !S.guest) S.whoEdit = false; render(); }
+    if (!initializing) loadMonth(S.month);
+  });
+
   function header(withTabs) {
     return `
       <header class="top">
         <div class="brand">${LOGO}
-          <h1 class="title">틈새 대관시스템</h1><span class="member-badge">정단원 전용</span></div>
+          <h1 class="title">틈새 대관시스템</h1><span class="member-badge">정단원 전용</span>${showHome() ? '<button type="button" class="home-btn" data-act="home">처음으로</button>' : ''}</div>
         ${withTabs ? `<div class="segment" role="tablist" aria-label="화면 선택">
           <button role="tab" type="button" data-tab="apply" aria-selected="${S.tab === 'apply'}">신청</button>
           <button role="tab" type="button" data-tab="list" aria-selected="${S.tab === 'list'}">예약 내역</button>
@@ -810,6 +835,7 @@
   }
   /** 이용자 답이 끝나 아래가 펼쳐지면 날짜로 부드럽게 내려간다 */
   function afterWho(wasDone) {
+    if (!wasDone && whoDone()) nav();
     render();
     if (!wasDone && whoDone()) requestAnimationFrame(() => document.getElementById('date-label')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
@@ -979,7 +1005,7 @@
         purpose: purposeText(), people: S.people, guest: S.guest, newbieOnly: S.newbie, newbiePurpose: S.newbiePurpose,
         exception: c.restricted ? S.exception : null
       });
-      S.lastBooking = data.booking; S.view = 'done'; S.requestId = null; LIST = null;
+      S.lastBooking = data.booking; S.view = 'done'; S.requestId = null; LIST = null; nav();
       invalidate(S.date);
       window.scrollTo(0, 0);
     } catch (e) {
@@ -1002,15 +1028,19 @@
   function formChanged() { if (S.sending) return; S.submitError = null; S.requestId = null; }
 
   app.addEventListener('click', async e => {
+    // 이용자 선택으로 돌아온 뒤 같은 항목을 다시 누르면 change가 안 생기므로 여기서 다음 단계로 넘긴다
+    const r = e.target.matches && e.target.matches('input[name="who"], input[name="newbie"]') ? e.target : null;
+    if (r && S.whoEdit && (r.name === 'who' ? r.value === S.who : Number(r.value) === S.newbiePurpose)) { const was = whoDone(); S.whoEdit = false; afterWho(was); return; }
     const t = e.target.closest('button');
     if (!t || t.disabled) return;
     if (t.dataset.act === 'reload') return loadConfig();
     if (t.dataset.act === 'reloadList') return loadList();
+    if (t.dataset.act === 'home') { goHome(); return; }
     if (t.dataset.act === 'whoEdit') { S.whoEdit = true; render(); return; }
     if (t.dataset.act === 'reloadMonth') { await loadMonth(S.month, true); return; }
-    if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date, who: S.who, guest: S.guest, newbie: S.newbie, newbiePurpose: S.newbiePurpose }; S = Object.assign(fresh(), keep); render(); await loadMonth(S.month); return; }
-    if (t.dataset.act === 'toList') { const n = S.lastBooking.name; S = Object.assign(fresh(), { month: S.month, date: S.date, tab: 'list', q: n }); render(); loadList(); return; }
-    if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'list') loadList(); else if (!initializing && S.tab === 'apply') loadMonth(S.month); return; }
+    if (t.dataset.act === 'again') { const keep = { gi: S.gi, name: S.name, month: S.month, date: S.date, who: S.who, guest: S.guest, newbie: S.newbie, newbiePurpose: S.newbiePurpose }; S = Object.assign(fresh(), keep); history.replaceState({ v: navKey() }, ''); render(); await loadMonth(S.month); return; }
+    if (t.dataset.act === 'toList') { const n = S.lastBooking.name; S = Object.assign(fresh(), { month: S.month, date: S.date, tab: 'list', q: n }); nav(); render(); loadList(); return; }
+    if (t.dataset.tab) { S.tab = t.dataset.tab; nav(); render(); window.scrollTo(0, 0); if (S.tab === 'list') loadList(); else if (!initializing && S.tab === 'apply') loadMonth(S.month); return; }
     if (t.dataset.date) { if (initializing) pickedEarly = true; if (t.dataset.date !== S.date) { S.date = t.dataset.date; S.exception = null; clearSel(); } formChanged(); render(); return; }
     if (t.dataset.month) {
       S.month = addMonths(S.month, Number(t.dataset.month));
