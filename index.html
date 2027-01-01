@@ -328,12 +328,17 @@
   .slots .legend .lg.busy { background: repeating-linear-gradient(135deg, #c7c7cc 0 2px, #e5e5ea 2px 4px); }
   .slots .legend .lg.sel { background: var(--blue); }
   .slots .events { margin: 10px 16px 6px; }
+  #ready { width:min(340px,calc(100% - 36px)); box-sizing:border-box; border:0; border-radius:24px; padding:28px 22px 20px; text-align:center; color:var(--ink); background:white; box-shadow:0 18px 65px #10263b26; }
+  #ready::backdrop { background:rgba(15,23,35,.46); }
+  #ready h2 { margin:0 0 10px; font-size:19px; word-break:keep-all; }
+  #ready p { font-size:15px; line-height:1.6; word-break:keep-all; margin:0 0 22px; color:#454951; }
+  .guide a.ready::after { content:"준비 중"; font-size:13px; font-weight:600; color:#8a8f98; }
   #confirmed { width:min(360px,calc(100% - 36px)); box-sizing:border-box; border:0; border-radius:24px; padding:28px 22px 20px; text-align:center; color:var(--ink); background:white; box-shadow:0 18px 65px #10263b26; }
   #confirmed::backdrop { background:rgba(15,23,35,.46); }
   #confirmed h2 { margin:0; font-size:22px; }
   #confirmed time { display:block; margin:9px 0 18px; color:var(--blue); font-weight:600; font-size:16px; }
   #confirmed p { font-size:15px; line-height:1.6; word-break:keep-all; margin:0 0 22px; color:#454951; }
-  body:has(#confirmed[open]) { overflow:hidden; }
+  body:has(#confirmed[open]), body:has(#ready[open]) { overflow:hidden; }
   .guide { word-break:keep-all; line-height:1.55; }
   .guide section { padding:19px 2px; border-bottom:1px solid var(--hair); }
   .guide h2 { margin:0 0 7px; font-size:21px; line-height:1.35; }
@@ -375,6 +380,11 @@
   <h2 id="confirmed-title">대관이 확정됐어요</h2>
   <time id="confirmed-time"></time>
   <p id="confirmed-info">틈새 공식 일정으로 대관이 취소될 경우<br>운영진이 별도로 연락드릴게요.</p>
+  <form method="dialog"><button class="btn" autofocus>확인</button></form>
+</dialog>
+<dialog id="ready" aria-labelledby="ready-title" aria-describedby="ready-info">
+  <h2 id="ready-title">2027 대관규칙은 현재 준비중이에요.</h2>
+  <p id="ready-info">완료되면 업로드될 예정입니다.</p>
   <form method="dialog"><button class="btn" autofocus>확인</button></form>
 </dialog>
 <div class="scrim" id="scrim" hidden>
@@ -817,8 +827,8 @@
         <div class="card"><div class="row who-sum"><span class="v">${esc(v)}</span><button type="button" class="who-edit" data-act="whoEdit">변경</button></div></div>`;
     }
     const opt = (val, title, sub) => `<label class="choice"><input type="radio" name="who" value="${val}" ${S.who === val ? 'checked' : ''}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-    const guestRulesUrl = CFG?.extRulesUrl ?? 'https://cafe.naver.com/playteumsai/549';
-    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 유료 대관이에요. ${mgrAsk()}.${guestRulesUrl ? `<div style="margin-top:8px"><a href="${esc(guestRulesUrl)}" target="_blank" rel="noopener">유료 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
+    const guestRulesUrl = CFG?.extRulesUrl || '';   // [설정] "외부 대관 안내 글 주소"가 비어 있으면 '준비 중' 안내
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 유료 대관이에요. ${mgrAsk()}.<div style="margin-top:8px">${guestRulesUrl ? `<a href="${esc(guestRulesUrl)}" target="_blank" rel="noopener">유료 대관 규칙 보기 (카페)</a>` : `<a href="#" data-ready="1">유료 대관 규칙 보기 (준비 중)</a>`}</div></div>` : '';
     const newbieBlock = S.newbie ? `
       <p class="label">신입단원끼리 이용하는 목적</p>
       <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적">
@@ -940,9 +950,9 @@
           <p>변경하려면 취소 후 다시 신청해 주세요.</p>
           <button type="button" class="btn" data-tab="list">예약 내역 바로가기</button>
         </section>
-        ${CFG.rulesUrl || CFG.extRulesUrl ? `<h2 style="margin-top:19px"><span aria-hidden="true">📖</span> 대관 규칙</h2>` : ''}
+        <h2 style="margin-top:19px"><span aria-hidden="true">📖</span> 대관 규칙</h2>
         ${CFG.rulesUrl ? `<a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙</a>` : ''}
-        ${CFG.extRulesUrl ? `<a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">유료 대관 규칙</a>` : ''}
+        ${CFG.extRulesUrl ? `<a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">유료 대관 규칙</a>` : `<a href="#" class="ready" data-ready="1">유료 대관 규칙</a>`}
       </main>`;
   }
 
@@ -1027,6 +1037,14 @@
 
   function formChanged() { if (S.sending) return; S.submitError = null; S.requestId = null; }
 
+  // 유료 대관 규칙 글이 아직 없으면([설정] 주소 비움) 링크 대신 '준비 중' 안내를 띄운다
+  app.addEventListener('click', e => {
+    const a = e.target.closest('a[data-ready]');
+    if (!a) return;
+    e.preventDefault();
+    const d = document.getElementById('ready');
+    if (d.showModal) d.showModal(); else alert('2027 대관규칙은 현재 준비중이에요.\n완료되면 업로드될 예정입니다.');
+  });
   app.addEventListener('click', async e => {
     // 이용자 선택으로 돌아온 뒤 같은 항목을 다시 누르면 change가 안 생기므로 여기서 다음 단계로 넘긴다
     const r = e.target.matches && e.target.matches('input[name="who"], input[name="newbie"]') ? e.target : null;
