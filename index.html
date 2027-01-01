@@ -793,7 +793,7 @@
     }
     const opt = (val, title, sub) => `<label class="choice"><input type="radio" name="who" value="${val}" ${S.who === val ? 'checked' : ''}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
     const guestRulesUrl = CFG?.extRulesUrl ?? 'https://cafe.naver.com/playteumsai/549';
-    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 ${mgrAsk('외부 대관을 문의해')}.${guestRulesUrl ? `<div style="margin-top:8px"><a href="${esc(guestRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
+    const guestNote = S.guest ? `<div class="note stop"><strong>이 신청서로는 신청할 수 없어요</strong>무료 대관은 이용자가 모두 정단원·신입단원일 때만 돼요. 준단원이나 외부인이 함께하면 유료 대관이에요. ${mgrAsk()}.${guestRulesUrl ? `<div style="margin-top:8px"><a href="${esc(guestRulesUrl)}" target="_blank" rel="noopener">유료 대관 규칙 보기 (카페)</a></div>` : ''}</div>` : '';
     const newbieBlock = S.newbie ? `
       <p class="label">신입단원끼리 이용하는 목적</p>
       <div class="card" role="radiogroup" aria-label="신입단원 단독 이용 목적">
@@ -803,7 +803,7 @@
     return `<p class="label who-q">누구와 이용하나요?</p>
       <div class="card" role="radiogroup" aria-label="누구와 이용하나요?">
         ${opt('member', '정단원만 이용해요')}
-        ${opt('guest', '준단원·외부인이 포함돼 있어요', '외부 대관이라 극장장에게 별도 문의')}
+        ${opt('guest', '준단원·외부인이 포함돼 있어요', '유료 대관이라 극장장에게 별도 문의')}
         ${opt('newbie', '신입단원끼리 이용해요', '신입워크샵·정단원 승격식 연습만 가능')}
       </div>
       ${guestNote}${newbieBlock}`;
@@ -902,7 +902,7 @@
       <main class="body guide">
         <section>
           <h2><span aria-hidden="true">✅</span> 신청과 확정</h2>
-          <p>정단원 대관은 별도 승인 없이 자동 확정돼요. 준단원·외부인이 함께하면 ${mgrAsk()}.</p>
+          <p>정단원 대관은 별도 승인 없이 자동 확정돼요. 준단원·외부인이 함께하면 유료 대관이에요. ${mgrAsk()}.</p>
         </section>
         <section>
           <h2><span aria-hidden="true">📅</span> 공식·공연 일정이 우선해요</h2>
@@ -916,7 +916,7 @@
         </section>
         ${CFG.rulesUrl || CFG.extRulesUrl ? `<h2 style="margin-top:19px"><span aria-hidden="true">📖</span> 대관 규칙</h2>` : ''}
         ${CFG.rulesUrl ? `<a href="${esc(CFG.rulesUrl)}" target="_blank" rel="noopener">단원 대관 규칙</a>` : ''}
-        ${CFG.extRulesUrl ? `<a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">외부 대관 규칙</a>` : ''}
+        ${CFG.extRulesUrl ? `<a href="${esc(CFG.extRulesUrl)}" target="_blank" rel="noopener">유료 대관 규칙</a>` : ''}
       </main>`;
   }
 
