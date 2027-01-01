@@ -829,7 +829,7 @@
     const warn = c.before.length && !S.guest ? `<div class="note warn"><strong>${hm(c.before[0].s)} ${esc(c.before[0].t)} 직전 시간이에요</strong>공식 일정 직전 ${CFG.warnBeforeMin}분은 담당자와 상의한 뒤 이용해 주세요. 신청은 할 수 있어요.</div>` : '';
     const exceptionBlock = c.restricted && !S.guest ? `
       <p class="label">공연 기간 예외</p>
-      <div class="note warn" style="margin:0 0 12px"><strong>${esc(c.restricted.name)} ${(CFG.restrictMonths ?? 1) === 1 ? '한 달' : CFG.restrictMonths + '개월'} 전 기간이에요</strong>이 기간에는 아래에 해당할 때만 대관할 수 있어요.</div>
+      <div class="note warn" style="margin:0 0 12px"><strong>${esc(c.restricted.name)} ${(CFG.restrictMonths ?? 1) === 1 ? '한 달' : CFG.restrictMonths + '개월'} 전 기간이에요</strong>이 기간에는 아래에 해당할 때만 대관할 수 있어요. 공연 준비·정모예술제 연습은 공연 관련 일정이 없는 날에만 돼요.</div>
       <div class="card" role="radiogroup" aria-label="공연 기간 예외">
         ${CFG.exceptions.map((a, i) => `<label class="choice"><input type="radio" name="exc" value="${i}" ${S.exception === i ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
       </div>` : '';
