@@ -174,7 +174,7 @@ if(standalone)document.querySelectorAll('nav a,#today').forEach(a=>{a.target='_b
   const ol=a=>'<ol class="steps">'+a.map((t,i)=>'<li><span class="n">'+(i+1)+'</span><span>'+t+'</span></li>').join('')+'</ol>';
   const extHref=()=>{const u=new URL(url);u.searchParams.set('add','1');return 'kakaotalk://web/openExternal?url='+encodeURIComponent(u.href);};
   let deferred=null,timer=0;
-  const IOS=ol(['화면 아래 '+SHARE+' <b>공유</b> 버튼을 눌러요.<small>안 보이면 '+K('⋯')+'을 먼저 누르거나 화면을 살짝 위로 올려 보세요.</small>','목록을 아래로 내려 <b>‘홈 화면에 추가’</b>를 눌러요.','오른쪽 위 <b>‘추가’</b>를 누르면 끝!'])
+  const IOS=ol([SHARE+' <b>공유</b> 버튼을 눌러요.<small>화면 아래나 오른쪽 위에 있어요. 없으면 '+K('⋯')+' 안에 있어요.</small>','목록을 아래로 내려 <b>‘홈 화면에 추가’</b>를 눌러요.','오른쪽 위 <b>‘추가’</b>를 누르면 끝!'])
     +'<p class="add-note">Chrome을 쓰고 있다면 주소창 오른쪽 '+SHARE+' 버튼에서 같은 순서로 하면 돼요.</p>';
   const CHROME=ol(['오른쪽 위 '+K('⋮')+' 메뉴를 눌러요.','<b>‘홈 화면에 추가’</b>를 눌러요.<small>‘앱 설치’로 보일 수도 있어요.</small>','<b>‘추가’</b>(또는 ‘설치’)를 누르면 끝!']);
   const SAMSUNG=ol(['아래쪽 '+K('≡')+' 메뉴를 눌러요.','<b>‘현재 페이지 추가’</b>를 눌러요.','<b>‘홈 화면’</b>을 고르면 끝!']);
